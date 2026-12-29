@@ -12,14 +12,14 @@ const emails: Record<string, (alert: Alert) => [subject: string, text: string, p
   ],
   checked: () => ['Your photos are checked', 'Your selfie matched your photos, so your profile now says “Photos checked”. We’ve deleted the selfie.', 'me'],
   declined: () => ['Your selfie didn’t match', 'We couldn’t match your selfie with your photos, and we’ve deleted it. Check that every photo shows your face clearly, then try again.', 'me'],
-  selfie: () => ['A selfie is waiting', 'Someone wants their photos checked. Open My profile, then Check selfies.', 'me'],
-  report: () => ['New report on Roomie', 'Someone reported a person. Open the reports table in Supabase to read it.', 'me'],
+  selfie: () => ['A selfie is waiting', 'Someone wants their photos checked. Open Profile, then Check selfies.', 'me'],
+  report: () => ['New report on Roomie', 'Someone reported a person. Open Profile, then Reports.', 'me'],
 };
 
 export function write(alert: Alert) {
   const [subject, text, page] = emails[alert.kind](alert);
   // Emails to the Roomie team have no off switch.
   const isTeam = alert.kind === 'selfie' || alert.kind === 'report';
-  const off = isTeam ? '' : `\n\nDon’t want these emails? Turn them off in My profile: ${site}#me`;
+  const off = isTeam ? '' : `\n\nDon’t want these emails? Turn them off in Profile: ${site}#me`;
   return { subject, text: `${text}\n\nOpen Roomie: ${site}#${page}${off}` };
 }

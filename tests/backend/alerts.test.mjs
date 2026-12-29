@@ -26,7 +26,14 @@ function person(name) {
 }
 const as = (id, query) => sql(`begin; select set_config('request.jwt.claims', '{"sub":"${id}"}', true),
   set_config('request.jwt.claim.sub', '${id}', true); ${query}; commit`).split('\n').at(-1);
-const due = () =>
+// Also checks that alerts_due agrees: nothing may be handed over when it says there's nothing to do.
+const due = () => {
+  const expected = sql('select private.alerts_due()') === 't';
+  const found = take();
+  if (found.length > 0) assert.ok(expected, 'alerts_due missed something');
+  return found;
+};
+const take = () =>
   sql('select take_alerts(key) from private.alert_key').split('\n').filter(Boolean).map((line) => JSON.parse(line))
     .filter(({ email }) => email.endsWith('@alerts.test'))
     .map(({ email, kind, name, count }) => [email.split('@')[0], kind, name ?? count]);
@@ -64,9 +71,11 @@ test('new people who fit are counted, at most once a day', () => {
   allow(25, 25);
   assert.deepEqual(due(), []); // not at night
   allow(0, 23);
+  sql(`do $do$ begin execute replace(pg_get_functiondef('private.alerts_due'::regproc), 'between 9 and 20', 'between 0 and 23'); end $do$`);
   assert.deepEqual(due(), [['cat', 'fits', 1]]);
   assert.deepEqual(due(), []);
   allow(9, 20);
+  sql(`do $do$ begin execute replace(pg_get_functiondef('private.alerts_due'::regproc), 'between 0 and 23', 'between 9 and 20'); end $do$`);
 });
 
 test('the wrong key is refused, and the daily limit holds', () => {
