@@ -61,12 +61,12 @@ function Site() {
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.night, padding: 12 },
+  bar: { backgroundColor: colors.scene, padding: 12 },
   back: {
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#FFF',
+    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
   },

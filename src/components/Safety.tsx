@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
   box: { marginTop: 8 },
   toggle: { minHeight: 48, justifyContent: 'center', alignItems: 'center' },
   link: { fontSize: 15, fontWeight: '600', color: colors.textMuted, textDecorationLine: 'underline' },
-  panel: { gap: 14, borderRadius: 20, padding: 16, backgroundColor: '#FFECE6' },
+  panel: { gap: 14, borderRadius: 20, padding: 16, backgroundColor: colors.dangerSoft },
   text: { fontSize: 15, lineHeight: 22, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

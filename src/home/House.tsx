@@ -62,4 +62,4 @@ export function House({ profile, room }: { profile: Profile; room?: RoomId }) {
   );
 }
 
-const styles = StyleSheet.create({ fill: { flex: 1, width: '100%', overflow: 'hidden', backgroundColor: colors.night } });
+const styles = StyleSheet.create({ fill: { flex: 1, width: '100%', overflow: 'hidden', backgroundColor: colors.scene } });

@@ -55,6 +55,6 @@ export default function PrivacyScreen() {
 
 const styles = StyleSheet.create({
   part: { marginTop: 22 },
-  title: { fontFamily: display, fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.text },
+  title: { fontFamily: display, fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.text },
   text: { marginTop: 4, fontSize: 16, lineHeight: 24, color: colors.text },
 });

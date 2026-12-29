@@ -84,12 +84,12 @@ function Matches() {
 
 const styles = StyleSheet.create({
   list: { marginTop: 14, gap: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 22, backgroundColor: colors.card, borderWidth: 2, borderColor: '#E9E0FA' },
-  pressed: { backgroundColor: '#EFE8FC' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 22, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.outline },
+  pressed: { backgroundColor: colors.soft },
   house: { width: 74, height: 82, borderRadius: 14, overflow: 'hidden' },
   words: { flex: 1 },
-  name: { fontFamily: display, fontSize: 21, lineHeight: 27, fontWeight: '700', color: colors.text },
+  name: { fontFamily: display, fontSize: 18, lineHeight: 25, fontWeight: '600', color: colors.text },
   last: { fontSize: 16, lineHeight: 22, color: colors.textMuted },
   unread: { color: colors.text, fontWeight: '600' },
-  count: { minWidth: 28, borderRadius: 14, overflow: 'hidden', textAlign: 'center', fontSize: 15, lineHeight: 28, fontWeight: '700', color: colors.text, backgroundColor: colors.coral },
+  count: { minWidth: 28, borderRadius: 14, overflow: 'hidden', textAlign: 'center', fontSize: 15, lineHeight: 28, fontWeight: '700', color: colors.onPrimary, backgroundColor: colors.primary },
 });

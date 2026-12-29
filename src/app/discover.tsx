@@ -7,6 +7,7 @@ import { discover, messageOf, resetPasses, swipe, updateProfile } from '../backe
 import type { MyProfile, Person } from '../backend/api';
 import { Button } from '../components/Button';
 import { Problem } from '../components/Field';
+import { InviteButton } from '../components/InviteButton';
 import { MembersOnly } from '../components/MembersOnly';
 import { Page } from '../components/Page';
 import { homeOf, PersonCard } from '../components/PersonCard';
@@ -147,16 +148,17 @@ function Discover({ profile }: { profile: MyProfile }) {
     return (
       <Page
         picture={
-          <View style={styles.house}>
+          <View style={styles.smallHouse}>
             <House profile={profile.home} />
           </View>
         }
-        title="That’s everyone for now"
-        intro="Nobody else fits your area, rent and deal-breakers yet. New people join all the time, and adding areas helps the most."
+        title="No new people for you yet"
+        intro="Roomie is new in Bengaluru. Your home is saved, so when someone who fits joins, you’ll see each other. Look in again in a day or two. Inviting people or adding areas helps the most."
         footer={
           <>
             <Problem>{problem}</Problem>
-            <Button label="Add more areas" onPress={() => router.push('/quiz/you/2')} />
+            <InviteButton />
+            <Button label="Add more areas" variant="secondary" onPress={() => router.push('/quiz/you/2')} />
             <Button
               label="See people I passed"
               variant="secondary"
@@ -208,4 +210,5 @@ const styles = StyleSheet.create({
   action: { flex: 1 },
   houses: { flexDirection: 'row', width: '100%', maxWidth: 560, alignSelf: 'center' },
   house: { flex: 1, height: 260, minWidth: 0 },
+  smallHouse: { height: 170 },
 });

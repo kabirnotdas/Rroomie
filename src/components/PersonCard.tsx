@@ -4,7 +4,7 @@ import type { Person } from '../backend/api';
 import { House } from '../home/House';
 import { questions } from '../matching/questionnaire.ts';
 import type { Profile as Home, QuestionId } from '../matching/questionnaire.ts';
-import { colors, tileColors } from '../theme/colors';
+import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
 
 // Someone's house, drawn from only the answers they share publicly.
@@ -16,7 +16,7 @@ export const homeOf = ({ answers, areas, languages }: Person): Home => ({
 
 export const topicOf = (id: QuestionId) => (id === 'rentMax' ? 'Monthly rent' : questions[id].topic);
 
-export function Tags({ title, items, color }: { title: string; items: string[]; color: string }) {
+export function Tags({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
     <View style={styles.group}>
@@ -25,7 +25,7 @@ export function Tags({ title, items, color }: { title: string; items: string[]; 
       </Text>
       <View style={styles.tags}>
         {items.map((item) => (
-          <Text key={item} style={[styles.tag, { backgroundColor: color }]}>
+          <Text key={item} style={styles.tag}>
             {item}
           </Text>
         ))}
@@ -63,11 +63,11 @@ export function PersonCard({ person, houseHeight }: { person: Person; houseHeigh
         </Text>
         <Text style={styles.job}>{person.occupation}</Text>
         {person.bio ? <Text style={styles.bio}>{person.bio}</Text> : null}
-        <Tags title="Looking for" items={facts} color="#EFE8FC" />
-        <Tags title="Areas you both like" items={person.areas} color={tileColors[0]} />
-        <Tags title="Where you’re alike" items={(person.similar ?? []).map(topicOf)} color={tileColors[1]} />
-        <Tags title="Worth talking about" items={(person.different ?? []).map(topicOf)} color={tileColors[2]} />
-        <Tags title="Languages you both speak" items={person.languages} color={tileColors[3]} />
+        <Tags title="Looking for" items={facts} />
+        <Tags title="Areas you both like" items={person.areas} />
+        <Tags title="Where you’re alike" items={(person.similar ?? []).map(topicOf)} />
+        <Tags title="Worth talking about" items={(person.different ?? []).map(topicOf)} />
+        <Tags title="Languages you both speak" items={person.languages} />
         <Text style={styles.caveat}>The match is an estimate from both your answers, not a guarantee.</Text>
       </View>
     </View>
@@ -75,28 +75,28 @@ export function PersonCard({ person, houseHeight }: { person: Person; houseHeigh
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 28, overflow: 'hidden', backgroundColor: colors.card, borderWidth: 2, borderColor: '#E9E0FA' },
-  sky: { backgroundColor: colors.night, paddingTop: 12 },
+  card: { borderRadius: 20, overflow: 'hidden', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.outline },
+  sky: { backgroundColor: colors.scene, paddingTop: 12 },
   badge: {
     position: 'absolute',
     top: 14,
     right: 14,
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingTop: 6,
     paddingBottom: 4,
-    backgroundColor: '#FFC93C',
+    backgroundColor: colors.primary,
   },
-  score: { fontFamily: display, fontSize: 26, lineHeight: 28, fontWeight: '800', color: colors.text },
-  scoreNote: { fontSize: 13, lineHeight: 16, color: colors.text },
+  score: { fontFamily: display, fontSize: 22, lineHeight: 26, fontWeight: '700', color: colors.onPrimary },
+  scoreNote: { fontSize: 13, lineHeight: 16, color: colors.onPrimary },
   words: { padding: 20 },
-  name: { fontFamily: display, fontSize: 32, lineHeight: 38, fontWeight: '800', color: colors.text },
+  name: { fontFamily: display, fontSize: 26, lineHeight: 33, fontWeight: '700', color: colors.text },
   job: { fontSize: 17, lineHeight: 24, color: colors.textMuted },
   bio: { marginTop: 10, fontSize: 17, lineHeight: 25, color: colors.text },
   group: { marginTop: 20, gap: 8 },
-  heading: { fontFamily: display, fontSize: 19, lineHeight: 25, fontWeight: '700', color: colors.text },
+  heading: { fontFamily: display, fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.text },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tag: { borderRadius: 16, overflow: 'hidden', paddingHorizontal: 13, paddingVertical: 6, fontSize: 15, lineHeight: 21, color: colors.text },
+  tag: { backgroundColor: colors.soft, borderRadius: 16, overflow: 'hidden', paddingHorizontal: 13, paddingVertical: 6, fontSize: 15, lineHeight: 21, color: colors.text },
   caveat: { marginTop: 20, fontSize: 14, lineHeight: 20, color: colors.textMuted },
 });

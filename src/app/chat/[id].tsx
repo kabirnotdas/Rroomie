@@ -12,7 +12,7 @@ import { Problem } from '../../components/Field';
 import { MembersOnly } from '../../components/MembersOnly';
 import { PersonCard, topicOf } from '../../components/PersonCard';
 import { Safety } from '../../components/Safety';
-import { colors, tileColors } from '../../theme/colors';
+import { colors } from '../../theme/colors';
 import { display } from '../../theme/fonts';
 
 export default function ChatScreen() {
@@ -159,22 +159,22 @@ function Chat({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingBottom: 10, backgroundColor: colors.night },
-  back: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingBottom: 10, borderBottomWidth: 1, borderColor: colors.outline, backgroundColor: colors.card },
+  back: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   arrow: { fontSize: 22, lineHeight: 28, color: colors.primary },
-  name: { flex: 1, fontFamily: display, fontSize: 23, lineHeight: 30, fontWeight: '700', color: '#FFF' },
+  name: { flex: 1, fontFamily: display, fontSize: 19, lineHeight: 26, fontWeight: '700', color: colors.text },
   view: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
-  viewText: { fontSize: 15, fontWeight: '600', color: '#FFF', textDecorationLine: 'underline' },
+  viewText: { fontSize: 15, fontWeight: '600', color: colors.text, textDecorationLine: 'underline' },
   scroll: { flex: 1 },
   content: { width: '100%', maxWidth: 600, alignSelf: 'center', padding: 16, gap: 8 },
   tip: { fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 10, paddingBottom: 8 },
   bubble: { maxWidth: '82%', borderRadius: 20, overflow: 'hidden', paddingHorizontal: 15, paddingVertical: 10, fontSize: 17, lineHeight: 24 },
-  mine: { alignSelf: 'flex-end', color: '#FFF', backgroundColor: colors.primary, borderBottomRightRadius: 5 },
-  theirs: { alignSelf: 'flex-start', color: colors.text, backgroundColor: tileColors[3], borderBottomLeftRadius: 5 },
+  mine: { alignSelf: 'flex-end', color: colors.onPrimary, backgroundColor: colors.primary, borderBottomRightRadius: 5 },
+  theirs: { alignSelf: 'flex-start', color: colors.text, backgroundColor: colors.soft, borderBottomLeftRadius: 5 },
   starters: { marginTop: 12, gap: 8, alignItems: 'flex-start' },
-  startTitle: { fontFamily: display, fontSize: 19, lineHeight: 25, fontWeight: '700', color: colors.text },
+  startTitle: { fontFamily: display, fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.text },
   leave: { marginTop: 12, gap: 10 },
   bottom: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 8, gap: 6 },
   compose: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  input: { flex: 1, minWidth: 0, minHeight: 54, borderRadius: 27, borderWidth: 2, borderColor: colors.lilac, backgroundColor: colors.card, paddingHorizontal: 18, fontSize: 17, color: colors.text },
+  input: { flex: 1, minWidth: 0, minHeight: 54, borderRadius: 27, borderWidth: 1, borderColor: colors.outline, backgroundColor: colors.card, paddingHorizontal: 18, fontSize: 17, color: colors.text },
 });

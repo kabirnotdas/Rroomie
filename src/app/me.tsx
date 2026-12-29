@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { deleteAccount, getBlocked, logOut, messageOf, unblock, updateProfile } from '../backend/api';
 import type { Details, MyProfile } from '../backend/api';
@@ -10,6 +10,7 @@ import { Problem } from '../components/Field';
 import { MembersOnly } from '../components/MembersOnly';
 import { Page } from '../components/Page';
 import { Tabs } from '../components/Tabs';
+import { ThemePicker } from '../components/ThemePicker';
 import { homeType } from '../home/homeType';
 import { House } from '../home/House';
 import { useSession } from '../state/SessionContext';
@@ -92,6 +93,14 @@ function Me({ profile }: { profile: MyProfile }) {
         <Button label="What others can see" variant="secondary" onPress={() => router.push('/privacy')} />
         <Button label="Log out" variant="secondary" onPress={() => run(logOut)} />
       </View>
+      {Platform.OS === 'web' ? (
+        <>
+          <Text style={styles.heading} accessibilityRole="header">
+            Appearance
+          </Text>
+          <ThemePicker />
+        </>
+      ) : null}
       {blocked.length > 0 ? (
         <>
           <Text style={styles.heading} accessibilityRole="header">
@@ -132,7 +141,7 @@ function Me({ profile }: { profile: MyProfile }) {
 const styles = StyleSheet.create({
   house: { height: 250 },
   text: { marginTop: 8, fontSize: 16, lineHeight: 23, color: colors.text },
-  heading: { fontFamily: display, marginTop: 34, fontSize: 21, lineHeight: 27, fontWeight: '700', color: colors.text },
+  heading: { fontFamily: display, marginTop: 34, fontSize: 18, lineHeight: 25, fontWeight: '600', color: colors.text },
   actions: { marginTop: 18, gap: 10 },
   blocked: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
   blockedName: { flex: 1, marginTop: 0 },

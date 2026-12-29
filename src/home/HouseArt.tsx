@@ -6,13 +6,13 @@ import { Circle, Ellipse, G, Line, Path, Rect, Text as SvgText } from 'react-nat
 
 import type { Profile, QuestionId } from '../matching/questionnaire.ts';
 
-const ink = '#211833';
-const purple = '#4B2A8C';
-const coral = '#FF7A59';
-const yellow = '#FFC93C';
-const cream = '#FFF6E5';
-const wood = '#A8623A';
-const mint = '#7FD1B9';
+const ink = '#1F2A26';
+const accent = '#1F5A47';
+const clay = '#BF7B60';
+const yellow = '#E3C27A';
+const cream = '#F8F5EE';
+const wood = '#A07B5C';
+const mint = '#A9C9B9';
 
 type RoomProps = { get: (id: QuestionId) => number; profile: Profile };
 const times = (count: number) => Array.from({ length: Math.max(0, count) }, (_, i) => i);
@@ -42,28 +42,28 @@ function Bedroom({ get }: RoomProps) {
   const tidy = get('roomTidiness');
   const room = get('roomType');
   const privacy = get('privacy');
-  const wall = ['#A898EE', '#8A78DC', '#6A57C2', '#4C3BA0', '#35277D'][bed] ?? '#B9ABF2';
-  const sky = ['#FFB07C', '#8E7BD8', '#43358F', '#251A63', '#130C3D'][bed] ?? '#BFE6F5';
+  const wall = ['#CBD7D1', '#AEBFB6', '#7E978B', '#5B7368', '#435850'][bed] ?? '#D3DDD7';
+  const sky = ['#EBCBAE', '#9FB0B5', '#5E7278', '#35464C', '#1D2A2F'][bed] ?? '#D4E3E6';
   const hour = ((5.5 + wake) / 12) * Math.PI * 2;
   return (
     <>
       <Rect width={200} height={125} fill={wall} />
-      <Rect y={125} width={200} height={25} fill="#7A4A8F" />
+      <Rect y={125} width={200} height={25} fill="#94806E" />
       <Rect x={70} y={16} width={60} height={50} rx={4} fill={cream} />
       <Rect x={74} y={20} width={52} height={42} fill={sky} />
       {bed < 0 ? <Circle cx={110} cy={34} r={8} fill={yellow} /> : null}
       <Pop x={108} y={36} on={bed}>
-        {bed >= 0 ? <Path d="M4 -9A9 9 0 1 0 9 4A8 8 0 0 1 4 -9Z" fill="#FFF1B8" /> : null}
+        {bed >= 0 ? <Path d="M4 -9A9 9 0 1 0 9 4A8 8 0 0 1 4 -9Z" fill="#F3E6BF" /> : null}
       </Pop>
       {times(bed * 2).map((i) => (
         <Circle key={i} cx={79 + ((i * 17) % 42)} cy={25 + ((i * 11) % 31)} r={1.3} fill="#FFF" />
       ))}
       <Line x1={100} y1={20} x2={100} y2={62} stroke={cream} strokeWidth={3} />
-      <Ellipse cx={100} cy={137} rx={52} ry={8} fill={coral} opacity={0.8} />
+      <Ellipse cx={100} cy={137} rx={52} ry={8} fill={clay} opacity={0.8} />
       {/* Bed, and a second one for people happy to share a room */}
       <Rect x={12} y={74} width={6} height={56} rx={3} fill={wood} />
       <Rect x={14} y={100} width={78} height={22} rx={4} fill={cream} />
-      <Rect x={34} y={96} width={60} height={26} rx={6} fill={coral} />
+      <Rect x={34} y={96} width={60} height={26} rx={6} fill={clay} />
       <Rect x={19} y={91} width={24} height={12} rx={6} fill="#FFF" />
       <Rect x={88} y={110} width={6} height={20} rx={3} fill={wood} />
       <Pop x={150} y={122} on={room}>
@@ -77,16 +77,16 @@ function Bedroom({ get }: RoomProps) {
         ) : (
           <>
             <Rect x={4} y={-78} width={42} height={84} rx={3} fill={wood} />
-            <Line x1={25} y1={-74} x2={25} y2={2} stroke="#7E4526" strokeWidth={2} />
+            <Line x1={25} y1={-74} x2={25} y2={2} stroke="#7A5C45" strokeWidth={2} />
             <Circle cx={20} cy={-34} r={2} fill={yellow} />
             <Circle cx={30} cy={-34} r={2} fill={yellow} />
           </>
         )}
       </Pop>
       {/* Bedside table and alarm clock */}
-      {room === 2 ? null : <Rect x={104} y={104} width={26} height={22} rx={2} fill="#C98652" />}
+      {room === 2 ? null : <Rect x={104} y={104} width={26} height={22} rx={2} fill="#B89272" />}
       <Pop x={room === 2 ? 50 : 117} y={room === 2 ? 52 : 94} on={wake}>
-        <Circle r={10} fill={wake < 0 ? '#D9CFF5' : yellow} />
+        <Circle r={10} fill={wake < 0 ? '#DDE3DE' : yellow} />
         <Circle r={7} fill="#FFF" />
         {wake >= 0 ? (
           <>
@@ -132,19 +132,19 @@ function Study({ get, profile }: RoomProps) {
   const hours = get('workHours');
   const calls = get('callsAtHome');
   const books = profile.picks.languages?.length ?? 0;
-  const bookColors = [coral, yellow, cream, purple, '#F4A9C4'];
+  const bookColors = [clay, yellow, cream, accent, '#D9AFA0'];
   return (
     <>
-      <Rect width={200} height={125} fill="#2FA08C" />
-      <Rect y={125} width={200} height={25} fill="#1C6E63" />
+      <Rect width={200} height={125} fill="#C3D1CA" />
+      <Rect y={125} width={200} height={25} fill="#94806E" />
       {/* Round window: day, both, or night */}
       <Circle cx={63} cy={42} r={25} fill={cream} />
-      <Circle cx={63} cy={42} r={21} fill={hours === 2 ? '#1D1450' : '#A9E1F5'} />
-      {hours === 1 ? <Path d="M63 21A21 21 0 0 1 63 63Z" fill="#1D1450" /> : null}
+      <Circle cx={63} cy={42} r={21} fill={hours === 2 ? '#26363B' : '#D4E3E6'} />
+      {hours === 1 ? <Path d="M63 21A21 21 0 0 1 63 63Z" fill="#26363B" /> : null}
       <Pop x={63} y={42} on={hours}>
         {hours !== 2 ? <Circle cx={hours === 1 ? -9 : 0} r={7} fill={yellow} /> : null}
         {hours > 0 ? (
-          <Path transform={`translate(${hours === 1 ? 9 : 0} 0)`} d="M2 -7A7 7 0 1 0 7 3A6 6 0 0 1 2 -7Z" fill="#FFF1B8" />
+          <Path transform={`translate(${hours === 1 ? 9 : 0} 0)`} d="M2 -7A7 7 0 1 0 7 3A6 6 0 0 1 2 -7Z" fill="#F3E6BF" />
         ) : null}
       </Pop>
       {/* One book for each language */}
@@ -163,14 +163,14 @@ function Study({ get, profile }: RoomProps) {
         {mode >= 1 ? (
           <>
             <Rect x={-14} y={-22} width={32} height={20} rx={2} fill={ink} />
-            <Rect x={-11} y={-19} width={26} height={14} fill="#A9E1F5" />
-            <Rect x={-19} y={-3} width={42} height={3} rx={1.5} fill="#CFC8E0" />
+            <Rect x={-11} y={-19} width={26} height={14} fill="#D4E3E6" />
+            <Rect x={-19} y={-3} width={42} height={3} rx={1.5} fill="#C9CFCB" />
           </>
         ) : null}
         {mode === 2 ? (
           <>
             <Rect x={28} y={-33} width={44} height={26} rx={2} fill={ink} />
-            <Rect x={31} y={-30} width={38} height={20} fill={coral} />
+            <Rect x={31} y={-30} width={38} height={20} fill={clay} />
             <Rect x={46} y={-7} width={8} height={7} fill={ink} />
           </>
         ) : null}
@@ -179,7 +179,7 @@ function Study({ get, profile }: RoomProps) {
         {mode === 0 || mode === 1 ? (
           <>
             <Path d="M-7 -22v-5h14v5" stroke={ink} strokeWidth={3} fill="none" />
-            <Rect x={-18} y={-22} width={36} height={24} rx={4} fill="#7E4526" />
+            <Rect x={-18} y={-22} width={36} height={24} rx={4} fill="#7A5C45" />
             <Rect x={-3} y={-14} width={6} height={6} rx={1} fill={yellow} />
           </>
         ) : null}
@@ -189,7 +189,7 @@ function Study({ get, profile }: RoomProps) {
           <>
             <Path d="M-16 -9h32a5 5 0 0 1 5 5v7a5 5 0 0 1 -5 5h-20l-7 7v-7h-5a5 5 0 0 1 -5 -5v-7a5 5 0 0 1 5 -5z" fill="#FFF" />
             {times(calls + 1).map((i) => (
-              <Circle key={i} cx={-8 + i * 8} cy={0} r={2.3} fill={purple} />
+              <Circle key={i} cx={-8 + i * 8} cy={0} r={2.3} fill={accent} />
             ))}
           </>
         ) : null}
@@ -198,7 +198,7 @@ function Study({ get, profile }: RoomProps) {
   );
 }
 
-const friendColors = ['#FFC93C', '#7FD1B9', '#F4A9C4'];
+const friendColors = ['#E3C27A', '#A9C9B9', '#D9AFA0'];
 
 function LivingRoom({ get }: RoomProps) {
   const parties = get('parties');
@@ -211,9 +211,9 @@ function LivingRoom({ get }: RoomProps) {
   const sofa = [46, 74, 104][together] ?? 74;
   return (
     <>
-      <Rect width={200} height={125} fill={parties === 2 ? '#C93F6E' : '#F58A6B'} />
-      <Rect y={125} width={200} height={25} fill="#8E3B4F" />
-      <Ellipse cx={84} cy={138} rx={quiet === 0 ? 80 : 62} ry={9} fill={['#FFE3A6', '#CDBDF0', mint][quiet] ?? '#F9B9A3'} />
+      <Rect width={200} height={125} fill={parties === 2 ? '#A9786A' : '#E6D7CA'} />
+      <Rect y={125} width={200} height={25} fill="#94806E" />
+      <Ellipse cx={84} cy={138} rx={quiet === 0 ? 80 : 62} ry={9} fill={['#EFE3C6', '#C5D3CC', mint][quiet] ?? '#D8C3B3'} />
       <Pop x={70} y={8} on={parties}>
         {parties >= 1 ? (
           <>
@@ -221,7 +221,7 @@ function LivingRoom({ get }: RoomProps) {
             {times(9).map((i) => {
               const x = -56 + i * 14;
               const y = 13 - (x * x) / 350;
-              return <Path key={i} d={`M${x - 5} ${y}h10l-5 11z`} fill={[yellow, purple, mint][i % 3]} />;
+              return <Path key={i} d={`M${x - 5} ${y}h10l-5 11z`} fill={[yellow, accent, mint][i % 3]} />;
             })}
           </>
         ) : (
@@ -235,9 +235,9 @@ function LivingRoom({ get }: RoomProps) {
       {parties === 2 ? (
         <Pop x={162} y={26} on={parties}>
           <Line x1={0} y1={-26} x2={0} y2={-12} stroke={cream} strokeWidth={1.5} />
-          <Circle r={13} fill="#E6E0FA" />
-          <Path d="M-12 -5h24M-13 1h26M-11 7h22M-5 -12q-5 12 0 24M5 -12q5 12 0 24" stroke="#9A86D6" strokeWidth={1.2} fill="none" />
-          <Path d="M-20 14l-14 22M18 16l12 18" stroke="#FFF1B8" strokeWidth={3} opacity={0.7} />
+          <Circle r={13} fill="#E8ECE9" />
+          <Path d="M-12 -5h24M-13 1h26M-11 7h22M-5 -12q-5 12 0 24M5 -12q5 12 0 24" stroke="#8CA398" strokeWidth={1.2} fill="none" />
+          <Path d="M-20 14l-14 22M18 16l12 18" stroke="#F3E6BF" strokeWidth={3} opacity={0.7} />
         </Pop>
       ) : null}
       {/* Friends behind the sofa */}
@@ -251,15 +251,15 @@ function LivingRoom({ get }: RoomProps) {
         ))}
       </Pop>
       <Pop x={72} y={130} on={together}>
-        <Rect x={-sofa / 2 - 8} y={-38} width={sofa + 16} height={26} rx={9} fill="#5B3AA6" />
-        <Rect x={-sofa / 2 - 12} y={-26} width={14} height={24} rx={6} fill={purple} />
-        <Rect x={sofa / 2 - 2} y={-26} width={14} height={24} rx={6} fill={purple} />
-        <Rect x={-sofa / 2} y={-22} width={sofa} height={18} rx={4} fill="#7655C4" />
+        <Rect x={-sofa / 2 - 8} y={-38} width={sofa + 16} height={26} rx={9} fill="#2F6B57" />
+        <Rect x={-sofa / 2 - 12} y={-26} width={14} height={24} rx={6} fill={accent} />
+        <Rect x={sofa / 2 - 2} y={-26} width={14} height={24} rx={6} fill={accent} />
+        <Rect x={-sofa / 2} y={-22} width={sofa} height={18} rx={4} fill="#3F806A" />
       </Pop>
       <Pop x={164} y={126} on={noise}>
         <Rect x={-13} y={-46} width={26} height={48} rx={4} fill={ink} />
-        <Circle cy={-32} r={6} fill="#6A57C2" />
-        <Circle cy={-13} r={9} fill="#6A57C2" />
+        <Circle cy={-32} r={6} fill="#7E978B" />
+        <Circle cy={-13} r={9} fill="#7E978B" />
         {times(noise).map((i) => (
           <Path key={i} d={`M${18 + i * 6} ${-32 - i * 5}q${6 + i * 3} ${9 + i * 5} 0 ${18 + i * 10}`} stroke={cream} strokeWidth={2.5} fill="none" strokeLinecap="round" />
         ))}
@@ -268,7 +268,7 @@ function LivingRoom({ get }: RoomProps) {
         <Rect x={-13} y={-14} width={26} height={4} rx={2} fill={wood} />
         <Path d="M-9 -10l-2 13M9 -10l2 13" stroke={wood} strokeWidth={2.5} />
         {alcohol >= 1 ? (
-          <Path d="M-6 -14v-12l2 -4v-7h4v7l2 4v12z" fill="#1F7A5C" />
+          <Path d="M-6 -14v-12l2 -4v-7h4v7l2 4v12z" fill="#4C8A72" />
         ) : (
           <Path d="M-6 -14v-8h10v8zM4 -20h4v4h-4" fill={cream} stroke={cream} />
         )}
@@ -297,13 +297,13 @@ function Kitchen({ get }: RoomProps) {
   const plates = dishes < 0 ? 0 : [6, 4, 2, 1][dishes];
   return (
     <>
-      <Rect width={200} height={125} fill="#FFCF5C" />
+      <Rect width={200} height={125} fill="#EFE6D3" />
       {times(9).map((i) => (
-        <Rect key={i} x={2 + i * 16.5} y={62} width={14.5} height={14} fill="#FFE39B" />
+        <Rect key={i} x={2 + i * 16.5} y={62} width={14.5} height={14} fill="#F9F4E8" />
       ))}
-      <Rect y={125} width={200} height={25} fill="#C9743F" />
-      <Rect x={8} y={18} width={62} height={30} rx={3} fill="#2FA08C" />
-      <Line x1={39} y1={20} x2={39} y2={46} stroke="#1C6E63" strokeWidth={2} />
+      <Rect y={125} width={200} height={25} fill="#A8876B" />
+      <Rect x={8} y={18} width={62} height={30} rx={3} fill="#86A596" />
+      <Line x1={39} y1={20} x2={39} y2={46} stroke="#4F7465" strokeWidth={2} />
       {/* Fridge */}
       <Rect x={154} y={34} width={40} height={98} rx={5} fill={cream} />
       <Line x1={154} y1={68} x2={194} y2={68} stroke="#D8C7A8" strokeWidth={2} />
@@ -312,30 +312,30 @@ function Kitchen({ get }: RoomProps) {
       <Pop x={177} y={92} on={groceries}>
         {groceries === 0 ? (
           <>
-            <Rect x={-10} y={-8} width={9} height={11} fill={coral} />
+            <Rect x={-10} y={-8} width={9} height={11} fill={clay} />
             <Rect x={3} y={-8} width={9} height={11} fill={mint} />
           </>
         ) : null}
         {groceries >= 1 ? (
-          <Path transform={`scale(${groceries === 2 ? 1.35 : 0.85})`} d="M0 8C-16 -3 -7 -14 0 -6C7 -14 16 -3 0 8Z" fill={coral} />
+          <Path transform={`scale(${groceries === 2 ? 1.35 : 0.85})`} d="M0 8C-16 -3 -7 -14 0 -6C7 -14 16 -3 0 8Z" fill={clay} />
         ) : null}
       </Pop>
-      <Rect x={6} y={90} width={142} height={42} fill="#2FA08C" />
+      <Rect x={6} y={90} width={142} height={42} fill="#86A596" />
       <Rect x={2} y={84} width={150} height={7} rx={2} fill={cream} />
-      <Line x1={53} y1={94} x2={53} y2={130} stroke="#1C6E63" strokeWidth={2} />
-      <Line x1={101} y1={94} x2={101} y2={130} stroke="#1C6E63" strokeWidth={2} />
+      <Line x1={53} y1={94} x2={53} y2={130} stroke="#4F7465" strokeWidth={2} />
+      <Line x1={101} y1={94} x2={101} y2={130} stroke="#4F7465" strokeWidth={2} />
       <Pop x={30} y={84} on={cooking}>
-        <Rect x={-16} y={-16} width={32} height={16} rx={3} fill={coral} />
-        <Rect x={-19} y={-19} width={38} height={4} rx={2} fill="#C94A2E" />
-        <Circle cy={-21} r={2.5} fill="#C94A2E" />
+        <Rect x={-16} y={-16} width={32} height={16} rx={3} fill={clay} />
+        <Rect x={-19} y={-19} width={38} height={4} rx={2} fill="#9F5F48" />
+        <Circle cy={-21} r={2.5} fill="#9F5F48" />
         {times(cooking + 1).map((i) => (
           <Path key={i} d={`M${-9 + i * 9} -25q-4 -5 0 -9t0 -9`} stroke="#FFF" strokeWidth={2.5} fill="none" strokeLinecap="round" />
         ))}
       </Pop>
       <Pop x={78} y={84} on={food}>
         <Path d="M-15 -9h30q-3 9 -15 9t-15 -9z" fill="#FFF" />
-        {food >= 0 ? <Path d="M-9 -9l3 -14l6 14z" fill="#F08030" /> : null}
-        {food >= 0 ? <Path d="M-6 -23q-3 -6 -4 -7M-6 -23q1 -6 3 -7" stroke="#2F9E5B" strokeWidth={2} /> : null}
+        {food >= 0 ? <Path d="M-9 -9l3 -14l6 14z" fill="#D08A50" /> : null}
+        {food >= 0 ? <Path d="M-6 -23q-3 -6 -4 -7M-6 -23q1 -6 3 -7" stroke="#5B9473" strokeWidth={2} /> : null}
         {food >= 1 ? <Ellipse cx={3} cy={-12} rx={4.5} ry={6} fill="#FFFDF5" stroke="#E3D2B0" /> : null}
         {food === 2 ? (
           <>
@@ -346,7 +346,7 @@ function Kitchen({ get }: RoomProps) {
       </Pop>
       <Pop x={125} y={84} on={dishes}>
         {times(plates).map((i) => (
-          <Ellipse key={i} cx={(i % 2) * 2} cy={-3 - i * 4.5} rx={14} ry={3} fill="#FFF" stroke="#B9A9E8" strokeWidth={1.2} />
+          <Ellipse key={i} cx={(i % 2) * 2} cy={-3 - i * 4.5} rx={14} ry={3} fill="#FFF" stroke="#B5C2BB" strokeWidth={1.2} />
         ))}
         {dishes === 3 ? <Path d="M9 -20l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2z" fill="#FFF" /> : null}
       </Pop>
@@ -364,7 +364,7 @@ function Kitchen({ get }: RoomProps) {
         {help >= 1 ? (
           <>
             <Line x1={0} y1={-10} x2={-8} y2={-72} stroke={wood} strokeWidth={3} strokeLinecap="round" />
-            <Path d="M-7 -14h13l4 16h-19z" fill={help === 2 ? purple : '#9A86D6'} />
+            <Path d="M-7 -14h13l4 16h-19z" fill={help === 2 ? accent : '#8CA398'} />
           </>
         ) : null}
       </Pop>
@@ -385,18 +385,18 @@ function Hall({ get, profile }: RoomProps) {
   const sign = areas.length > 1 ? `${areas[0]} +${areas.length - 1}` : (areas[0] ?? 'Bengaluru');
   return (
     <>
-      <Rect width={200} height={125} fill="#D9CCF7" />
-      <Rect y={125} width={200} height={25} fill="#8D78C9" />
+      <Rect width={200} height={125} fill="#DDE4DF" />
+      <Rect y={125} width={200} height={25} fill="#94806E" />
       <Pop x={92} y={19} on={areas.length}>
-        <Rect x={-62} y={-12} width={124} height={22} rx={5} fill="#1F7A5C" />
+        <Rect x={-62} y={-12} width={124} height={22} rx={5} fill="#4C8A72" />
         <SvgText y={4} fontSize={11} fontWeight="700" textAnchor="middle" fill="#FFF">
           {sign}
         </SvgText>
       </Pop>
-      <Path d="M66 126v-62a26 26 0 0 1 52 0v62z" fill={purple} />
-      <Path d="M76 78v-14a16 16 0 0 1 32 0v14z" fill={looking < 0 ? '#CDBDF0' : yellow} />
+      <Path d="M66 126v-62a26 26 0 0 1 52 0v62z" fill={accent} />
+      <Path d="M76 78v-14a16 16 0 0 1 32 0v14z" fill={looking < 0 ? '#C5D3CC' : yellow} />
       <Circle cx={109} cy={96} r={3} fill={yellow} />
-      <Rect x={62} y={127} width={60} height={8} rx={3} fill={coral} />
+      <Rect x={62} y={127} width={60} height={8} rx={3} fill={clay} />
       <Pop x={32} y={62} on={looking}>
         {looking === 0 || looking === 1 ? (
           <>
@@ -415,25 +415,25 @@ function Hall({ get, profile }: RoomProps) {
       <Pop x={32} y={138} on={move}>
         {times(boxes).map((i) => (
           <G key={i} transform={`translate(${[-12, 14, -4, 12][i]} ${[0, 0, -20, -20][i]})`}>
-            <Rect x={-12} y={-20} width={24} height={20} rx={1} fill="#D99A5B" stroke="#B97A3E" />
-            <Rect x={-3} y={-20} width={6} height={20} fill="#F0C08A" />
+            <Rect x={-12} y={-20} width={24} height={20} rx={1} fill="#C9A680" stroke="#A5825E" />
+            <Rect x={-3} y={-20} width={6} height={20} fill="#E0C7A3" />
           </G>
         ))}
       </Pop>
       {/* The longer the stay, the taller the plant */}
       <Pop x={138} y={134} on={stay}>
-        <Path d="M-9 -14h18l-3 15h-12z" fill={coral} />
-        <Line x1={0} y1={-14} x2={0} y2={-22 - Math.max(stay, 0) * 13} stroke="#1F7A5C" strokeWidth={3} />
+        <Path d="M-9 -14h18l-3 15h-12z" fill={clay} />
+        <Line x1={0} y1={-14} x2={0} y2={-22 - Math.max(stay, 0) * 13} stroke="#4C8A72" strokeWidth={3} />
         {times(Math.max(stay, 0) + 1).map((i) => (
-          <Path key={i} d={`M0 ${-20 - i * 13}q-13 -1 -13 -11q12 0 13 11q1 -11 13 -11q0 10 -13 11`} fill="#2F9E5B" />
+          <Path key={i} d={`M0 ${-20 - i * 13}q-13 -1 -13 -11q12 0 13 11q1 -11 13 -11q0 10 -13 11`} fill="#5B9473" />
         ))}
       </Pop>
       <Pop x={175} y={136} on={coins}>
         {times(coins).map((i) => (
-          <Ellipse key={i} cy={-5 - i * 3.8} rx={11} ry={3.6} fill={yellow} stroke="#D99A1B" strokeWidth={1} />
+          <Ellipse key={i} cy={-5 - i * 3.8} rx={11} ry={3.6} fill={yellow} stroke="#B99550" strokeWidth={1} />
         ))}
         <Path d="M-14 -44h28v42a4 4 0 0 1 -4 4h-20a4 4 0 0 1 -4 -4z" fill="#FFF" opacity={0.4} />
-        <Rect x={-15} y={-48} width={30} height={5} rx={2.5} fill={purple} />
+        <Rect x={-15} y={-48} width={30} height={5} rx={2.5} fill={accent} />
       </Pop>
       <Pop x={160} y={48} on={bills}>
         {bills >= 0 ? (
@@ -459,35 +459,35 @@ function Veranda({ get }: RoomProps) {
   const petOk = get('petComfort');
   return (
     <>
-      <Rect width={200} height={125} fill="#A6DFF0" />
+      <Rect width={200} height={125} fill="#CFE0E3" />
       <Circle cx={168} cy={28} r={13} fill={yellow} />
-      <Path d="M0 100q30 -34 62 -12q30 -36 70 -4q34 -26 68 6v36h-200z" fill="#69BF8B" />
-      <Rect y={125} width={200} height={25} fill="#C9743F" />
+      <Path d="M0 100q30 -34 62 -12q30 -36 70 -4q34 -26 68 6v36h-200z" fill="#9CBBA8" />
+      <Rect y={125} width={200} height={25} fill="#A8876B" />
       {times(13).map((i) => (
         <Rect key={i} x={3 + i * 16} y={98} width={3} height={28} fill="#FFF" />
       ))}
       <Rect y={94} width={200} height={5} fill="#FFF" />
-      <Path d="M12 116h24l-4 22h-16z" fill={purple} />
-      <Path d="M24 116q-18 -12 -14 -30q14 8 14 30q0 -26 16 -32q4 20 -16 32" fill="#1F7A5C" />
+      <Path d="M12 116h24l-4 22h-16z" fill={accent} />
+      <Path d="M24 116q-18 -12 -14 -30q14 8 14 30q0 -26 16 -32q4 20 -16 32" fill="#4C8A72" />
       <Pop x={62} y={136} on={smokes}>
         {smokes >= 1 ? (
           <>
             <Rect x={-13} y={-24} width={26} height={4} rx={2} fill={ink} />
             <Path d="M-9 -20l-2 22M9 -20l2 22" stroke={ink} strokeWidth={2.5} />
-            <Ellipse cy={-26} rx={9} ry={3} fill="#8C86A0" />
+            <Ellipse cy={-26} rx={9} ry={3} fill="#8A948F" />
             <Rect x={0} y={-31} width={13} height={3} fill="#FFF" />
             {times(smokes).map((i) => (
-              <Path key={i} d={`M${12 + i * 5} -34q-5 -6 0 -12t0 -12`} stroke="#8C86A0" strokeWidth={2.5} fill="none" strokeLinecap="round" />
+              <Path key={i} d={`M${12 + i * 5} -34q-5 -6 0 -12t0 -12`} stroke="#8A948F" strokeWidth={2.5} fill="none" strokeLinecap="round" />
             ))}
           </>
         ) : null}
         {smokes === 0 ? (
           <>
-            <Path d="M-9 -14h18l-3 16h-12z" fill={coral} />
+            <Path d="M-9 -14h18l-3 16h-12z" fill={clay} />
             {times(3).map((i) => (
               <G key={i}>
-                <Line x1={0} y1={-14} x2={-10 + i * 10} y2={-28 - (i % 2) * 8} stroke="#1F7A5C" strokeWidth={2} />
-                <Circle cx={-10 + i * 10} cy={-30 - (i % 2) * 8} r={5.5} fill={[yellow, '#F4A9C4', '#FFF'][i]} />
+                <Line x1={0} y1={-14} x2={-10 + i * 10} y2={-28 - (i % 2) * 8} stroke="#4C8A72" strokeWidth={2} />
+                <Circle cx={-10 + i * 10} cy={-30 - (i % 2) * 8} r={5.5} fill={[yellow, '#D9AFA0', '#FFF'][i]} />
               </G>
             ))}
           </>
@@ -496,10 +496,10 @@ function Veranda({ get }: RoomProps) {
       <Pop x={92} y={40} on={smokeOk}>
         {smokeOk >= 0 ? (
           <>
-            <Circle r={17} fill="#FFF" stroke={smokeOk === 0 ? '#D9342B' : '#2F9E5B'} strokeWidth={4} />
+            <Circle r={17} fill="#FFF" stroke={smokeOk === 0 ? '#B5483B' : '#5B9473'} strokeWidth={4} />
             <Rect x={-10} y={-1} width={15} height={4.5} fill={ink} />
-            <Rect x={6} y={-1} width={4} height={4.5} fill={coral} />
-            {smokeOk === 0 ? <Line x1={-11} y1={-11} x2={11} y2={11} stroke="#D9342B" strokeWidth={4} /> : null}
+            <Rect x={6} y={-1} width={4} height={4.5} fill={clay} />
+            {smokeOk === 0 ? <Line x1={-11} y1={-11} x2={11} y2={11} stroke="#B5483B" strokeWidth={4} /> : null}
             {smokeOk > 0 ? <Path d="M8 -4q-3 -3 0 -6" stroke={ink} strokeWidth={1.6} fill="none" /> : null}
           </>
         ) : null}
@@ -507,10 +507,10 @@ function Veranda({ get }: RoomProps) {
       <Pop x={132} y={138} on={pet}>
         {pet === 1 ? (
           <>
-            <Path d="M22 -6q16 -2 12 -20" stroke="#D98A3D" strokeWidth={6} fill="none" strokeLinecap="round" />
-            <Path d="M-8 2q-4 -28 16 -28q18 0 18 28z" fill="#F0A04B" />
-            <Circle cx={0} cy={-34} r={13} fill="#F0A04B" />
-            <Path d="M-12 -38l0 -14l10 6zM12 -38l0 -14l-10 6z" fill="#F0A04B" />
+            <Path d="M22 -6q16 -2 12 -20" stroke="#C08A55" strokeWidth={6} fill="none" strokeLinecap="round" />
+            <Path d="M-8 2q-4 -28 16 -28q18 0 18 28z" fill="#D9A066" />
+            <Circle cx={0} cy={-34} r={13} fill="#D9A066" />
+            <Path d="M-12 -38l0 -14l10 6zM12 -38l0 -14l-10 6z" fill="#D9A066" />
             <Circle cx={-5} cy={-35} r={1.8} fill={ink} />
             <Circle cx={5} cy={-35} r={1.8} fill={ink} />
             <Path d="M-4 -29q4 4 8 0" stroke={ink} strokeWidth={1.6} fill="none" strokeLinecap="round" />
@@ -520,8 +520,8 @@ function Veranda({ get }: RoomProps) {
       <Pop x={180} y={140} on={petOk}>
         {petOk === 1 ? (
           <>
-            <Path d="M-14 -11h28l4 12h-36z" fill={coral} />
-            <Ellipse cy={-11} rx={13} ry={3.5} fill="#7E4526" />
+            <Path d="M-14 -11h28l4 12h-36z" fill={clay} />
+            <Ellipse cy={-11} rx={13} ry={3.5} fill="#7A5C45" />
           </>
         ) : null}
       </Pop>
@@ -542,8 +542,8 @@ export const HouseArt = memo(function HouseArt({ profile }: { profile: Profile }
   const get = (id: QuestionId) => profile.answers[id] ?? -1;
   return (
     <G>
-      <Rect x={300} y={-74} width={30} height={50} fill="#C94A2E" />
-      <Path d="M-22 2L200 -92L422 2Z" fill={coral} />
+      <Rect x={300} y={-74} width={30} height={50} fill="#9F5F48" />
+      <Path d="M-22 2L200 -92L422 2Z" fill={clay} />
       <Circle cx={200} cy={-38} r={17} fill={cream} />
       <Circle cx={200} cy={-38} r={12} fill={yellow} />
       {rooms.map(({ Room, x, y }) => (
@@ -552,7 +552,7 @@ export const HouseArt = memo(function HouseArt({ profile }: { profile: Profile }
         </G>
       ))}
       <Path d="M0 0h400v450h-400zM200 0v450M0 150h400M0 300h400" stroke={cream} strokeWidth={8} fill="none" />
-      <Rect x={-30} y={450} width={460} height={14} rx={4} fill="#1F7A5C" />
+      <Rect x={-30} y={450} width={460} height={14} rx={4} fill="#4C8A72" />
     </G>
   );
 });

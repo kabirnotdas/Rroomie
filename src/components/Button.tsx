@@ -34,9 +34,9 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 54,
-    borderRadius: 27,
-    borderWidth: 2,
+    minHeight: 52,
+    borderRadius: 14,
+    borderWidth: 1,
     borderColor: colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 12,
@@ -44,11 +44,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primary: { backgroundColor: colors.primary },
-  primaryPressed: { backgroundColor: colors.primaryPressed },
-  secondary: { backgroundColor: 'transparent' },
-  secondaryPressed: { backgroundColor: colors.lilac },
+  primaryPressed: { backgroundColor: colors.primaryPressed, borderColor: colors.primaryPressed },
+  secondary: { backgroundColor: 'transparent', borderColor: colors.outline },
+  secondaryPressed: { backgroundColor: colors.soft },
   disabled: { opacity: 0.55 },
-  label: { fontFamily: display, fontSize: 19, lineHeight: 25, fontWeight: '700' },
+  label: { fontFamily: display, fontSize: 17, lineHeight: 24, fontWeight: '600' },
   primaryLabel: { color: colors.onPrimary },
-  secondaryLabel: { color: colors.primary },
+  secondaryLabel: { color: colors.text },
 });

@@ -7,6 +7,8 @@ With two people on two phones, once the real app is on:
 - [ ] Block removes the chat for both; Unmatch does too
 - [ ] Pausing hides a profile; deleting it removes the chat from the other person
 - [ ] A birthday under 18 is refused
+- [ ] Dark mode follows the phone, and My profile > Appearance can change it
+- [ ] Invite people opens the phone's share menu
 
 Database: `tests/backend/` runs against a local copy only, never the real project.
 

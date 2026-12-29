@@ -4,12 +4,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { anyArea } from '../matching/areas.ts';
 import type { Group } from '../matching/areas.ts';
 import type { PickQuestion, Question } from '../matching/questionnaire.ts';
-import { colors, tileColors } from '../theme/colors';
+import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
 
 type TilesProps = { question: Question; answer: number | undefined; onAnswer: (answer: number) => void };
 
-// Big coloured tiles, side by side.
+// Big tiles, side by side.
 export function Tiles({ question, answer, onAnswer }: TilesProps) {
   return (
     <View style={styles.tiles} accessibilityRole="radiogroup" accessibilityLabel={question.prompt}>
@@ -24,7 +24,7 @@ export function Tiles({ question, answer, onAnswer }: TilesProps) {
             onPress={() => onAnswer(index)}
             style={({ pressed }) => [
               styles.tile,
-              { backgroundColor: selected ? colors.primary : tileColors[index] },
+              { backgroundColor: selected ? colors.primary : colors.soft },
               pressed && styles.pressed,
             ]}
           >
@@ -74,12 +74,12 @@ export function Picks({ question, picked, onPick }: PicksProps) {
 
   return (
     <View style={styles.cards}>
-      {question.groups.map((group, index) => {
+      {question.groups.map((group) => {
         if (!group.title) return <View key="loose">{chips(group)}</View>;
         const isOpen = open === group.title;
         const count = group.options.filter((option) => picked.includes(option)).length;
         return (
-          <View key={group.title} style={[styles.card, { backgroundColor: tileColors[index % 4] }]}>
+          <View key={group.title} style={[styles.card, { backgroundColor: colors.soft }]}>
             <Pressable
               accessibilityRole="button"
               aria-expanded={isOpen}
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     flexBasis: 92,
     minHeight: 112,
-    borderRadius: 22,
+    borderRadius: 16,
     paddingHorizontal: 5,
     paddingVertical: 14,
     alignItems: 'center',
@@ -157,9 +157,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderRadius: 22,
-    backgroundColor: '#FFF',
-    borderWidth: 2,
-    borderColor: colors.lilac,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.outline,
   },
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontSize: 16, lineHeight: 22, color: colors.text },
@@ -167,8 +167,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: 20, overflow: 'hidden' },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   cardWords: { flex: 1 },
-  cardTitle: { fontFamily: display, fontSize: 19, lineHeight: 25, fontWeight: '700', color: colors.text },
-  cardNote: { fontSize: 14, lineHeight: 20, color: colors.text },
+  cardTitle: { fontFamily: display, fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.text },
+  cardNote: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
   badge: { fontSize: 14, fontWeight: '600', color: colors.text },
   badgeOn: {
     color: colors.onPrimary,
@@ -187,20 +187,20 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingHorizontal: 14,
     borderRadius: 16,
-    borderWidth: 2,
-    borderColor: colors.lilac,
+    borderWidth: 1,
+    borderColor: colors.outline,
   },
-  dealBreakerOn: { borderColor: colors.coral, backgroundColor: '#FFECE6' },
+  dealBreakerOn: { borderColor: colors.primary, backgroundColor: colors.dangerSoft },
   box: {
     width: 26,
     height: 26,
     borderRadius: 8,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.textMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxOn: { backgroundColor: colors.coral, borderColor: colors.coral },
-  tick: { fontSize: 16, lineHeight: 20, fontWeight: '800', color: colors.text },
+  boxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  tick: { fontSize: 16, lineHeight: 20, fontWeight: '700', color: colors.onPrimary },
   dealBreakerText: { flex: 1, fontSize: 16, lineHeight: 22, color: colors.text },
 });

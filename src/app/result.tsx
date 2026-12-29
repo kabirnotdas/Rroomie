@@ -9,7 +9,7 @@ import { compare, sharedAreas } from '../matching/compatibility.ts';
 import { emptyProfile, questions } from '../matching/questionnaire.ts';
 import type { Profile, QuestionId } from '../matching/questionnaire.ts';
 import { useProfiles } from '../state/ProfilesContext';
-import { colors, tileColors } from '../theme/colors';
+import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
 
 const topic = (id: QuestionId) => (id === 'rentMax' ? 'Monthly rent' : questions[id].topic);
@@ -82,7 +82,7 @@ export default function ResultScreen() {
   const verdict =
     score >= 80 ? 'You could share a home' : score >= 60 ? 'Promising, with a few talks' : 'Two very different homes';
 
-  const tags = (heading: string, items: string[], color: string) =>
+  const tags = (heading: string, items: string[]) =>
     items.length === 0 ? null : (
       <View style={styles.group}>
         <Text style={styles.heading} accessibilityRole="header">
@@ -90,7 +90,7 @@ export default function ResultScreen() {
         </Text>
         <View style={styles.tags}>
           {items.map((item) => (
-            <Text key={item} style={[styles.tag, { backgroundColor: color }]}>
+            <Text key={item} style={styles.tag}>
               {item}
             </Text>
           ))}
@@ -122,9 +122,9 @@ export default function ResultScreen() {
           ))}
         </View>
       ) : null}
-      {tags('Where you’re alike', similar.map(topic), tileColors[1])}
-      {tags('Areas that suit you both', sharedAreas(you, friend), tileColors[0])}
-      {tags('Languages you both speak', languages, tileColors[3])}
+      {tags('Where you’re alike', similar.map(topic))}
+      {tags('Areas that suit you both', sharedAreas(you, friend))}
+      {tags('Languages you both speak', languages)}
     </Page>
   );
 }
@@ -133,10 +133,10 @@ const styles = StyleSheet.create({
   houses: { flexDirection: 'row', gap: 12, width: '100%', maxWidth: 640, alignSelf: 'center' },
   side: { flex: 1, alignItems: 'center' },
   house: { height: 215, width: '100%' },
-  who: { marginTop: 8, fontSize: 14, lineHeight: 18, color: '#E4DAF8' },
-  type: { fontFamily: display, fontSize: 18, lineHeight: 23, fontWeight: '700', color: '#FFF', textAlign: 'center' },
+  who: { marginTop: 8, fontSize: 14, lineHeight: 18, color: colors.textMuted },
+  type: { fontFamily: display, fontSize: 18, lineHeight: 23, fontWeight: '700', color: colors.text, textAlign: 'center' },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 4 },
-  score: { fontFamily: display, fontSize: 68, lineHeight: 78, fontWeight: '800', color: colors.primary },
+  score: { fontFamily: display, fontSize: 52, lineHeight: 62, fontWeight: '700', color: colors.primary },
   caveat: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.textMuted },
   group: { marginTop: 26, gap: 10 },
   heading: { fontFamily: display, fontSize: 22, lineHeight: 28, fontWeight: '700', color: colors.text },
@@ -144,10 +144,10 @@ const styles = StyleSheet.create({
   topic: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.text },
   versus: { flexDirection: 'row', gap: 8 },
   bubble: { flex: 1, borderRadius: 16, overflow: 'hidden', padding: 12, fontSize: 15, lineHeight: 21, color: colors.text },
-  mine: { backgroundColor: tileColors[3], borderBottomLeftRadius: 4 },
-  theirs: { backgroundColor: tileColors[2], borderBottomRightRadius: 4 },
+  mine: { backgroundColor: colors.soft, borderBottomLeftRadius: 4 },
+  theirs: { backgroundColor: colors.soft, borderBottomRightRadius: 4 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tag: { borderRadius: 16, overflow: 'hidden', paddingHorizontal: 13, paddingVertical: 6, fontSize: 15, lineHeight: 21, color: colors.text },
+  tag: { backgroundColor: colors.soft, borderRadius: 16, overflow: 'hidden', paddingHorizontal: 13, paddingVertical: 6, fontSize: 15, lineHeight: 21, color: colors.text },
   reasons: { marginTop: 20, gap: 10 },
-  reason: { borderRadius: 16, overflow: 'hidden', padding: 16, fontSize: 17, lineHeight: 23, fontWeight: '600', color: colors.text, backgroundColor: tileColors[2] },
+  reason: { borderRadius: 16, overflow: 'hidden', padding: 16, fontSize: 17, lineHeight: 23, fontWeight: '600', color: colors.text, backgroundColor: colors.soft },
 });

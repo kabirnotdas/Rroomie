@@ -25,7 +25,14 @@
 - Add an email service, so people can confirm their email and reset a password
 - Fill one or two areas first. An empty Discover page is the biggest risk to the product.
 
+## Next
+- Optional profile photos (founder's choice), with storage rules and a report reason
+- Email service: password reset, and an email when someone new fits or likes you back
+- Paid pass, only once people regularly match. Idea: one-time 30 days, about ₹199. Matching, chat and safety stay free.
+
 ## Decisions
+- Look: clean and calm, Inter font, neutrals with one green accent, light and dark mode (founder's choice, December 2026). Colours live in `src/theme/palettes.ts`.
+- An empty Discover page says Roomie is new and offers an invite. Never use fake profiles.
 - The questions must not feel like a form: every answer changes the drawing of the home.
 - Areas are picked from cards by name, not on a map (founder's choice).
 - Website first, Android app later, from the same code (founder asked for a website, December 2026).

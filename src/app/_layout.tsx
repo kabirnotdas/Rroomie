@@ -10,7 +10,7 @@ export default function RootLayout() {
   return (
     <ProfilesProvider>
       <SessionProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <Stack
         screenOptions={{
           title: '',

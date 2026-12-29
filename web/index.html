@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <title>Roomie</title>
-<meta name="claude:search" content="Roomie, a playful flatmate compatibility website for Bengaluru. You build an illustrated house room by room: sliders, tiles and neighbourhood cards about rent, sleep, cleanliness, noise, guests, food, smoking, pets and work change what appears inside. A friend builds theirs on the same device, then the two homes and a compatibility percentage are compared. Colourful cutaway house on a purple night sky. Also a roommate matching quiz.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Build your home room by room, then see whose lifestyle matches yours. A flatmate matcher for Bengaluru.">
+<meta name="description" content="Meet people in Bengaluru who live like you, match, chat and find a flat to share.">
 <meta property="og:title" content="Roomie: find a flatmate, not just a flat">
-<meta property="og:description" content="Build your home room by room, then see whose lifestyle matches yours.">
+<meta property="og:description" content="Meet people in Bengaluru who live like you, match, chat and find a flat to share.">
 <meta property="og:image" content="https://kabirnotdas.github.io/Rroomie/share.png">
 <meta property="og:url" content="https://kabirnotdas.github.io/Rroomie/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 15 16 2l15 13z' fill='%23FF7A59'/%3E%3Cpath d='M5 15h22v15H5z' fill='%234B2A8C'/%3E%3Cpath d='M12 30v-7a4 4 0 0 1 8 0v7z' fill='%23FFC93C'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 15 16 2l15 13z' fill='%231F5A47'/%3E%3Cpath d='M5 15h22v15H5z' fill='%238FB5A5'/%3E%3Cpath d='M12 30v-7a4 4 0 0 1 8 0v7z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<script>
+try { document.documentElement.dataset.theme = localStorage.getItem('roomie-theme') || 'auto' } catch {}
+</script>
 <style>
-html{color-scheme:light}
-html,body{height:100%;margin:0;background:#FBF9FF}
+/* PALETTES */
+html,body{height:100%;margin:0;background:var(--background)}
 body{overflow:hidden}
 #root{display:flex;height:100%}
-svg text{font-family:'Baloo 2',system-ui,sans-serif}
-:focus-visible{outline:3px solid #4B2A8C;outline-offset:3px}
+body,input,textarea,svg text{font-family:Inter,system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 </style>
 </head>
 <body>

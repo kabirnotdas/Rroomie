@@ -35,8 +35,8 @@ export function Tabs({ current }: { current: (typeof tabs)[number]['path'] }) {
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', justifyContent: 'center', backgroundColor: colors.card, paddingTop: 6 },
   tab: { flex: 1, maxWidth: 180, minHeight: 50, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: display, fontSize: 17, lineHeight: 23, fontWeight: '600', color: colors.textMuted },
-  current: { color: colors.primary, fontWeight: '800' },
+  label: { fontFamily: display, fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.textMuted },
+  current: { color: colors.primary, fontWeight: '700' },
   mark: { marginTop: 3, width: 28, height: 4, borderRadius: 2 },
-  markOn: { backgroundColor: colors.coral },
+  markOn: { backgroundColor: colors.primary },
 });

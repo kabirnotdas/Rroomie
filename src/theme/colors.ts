@@ -1,15 +1,11 @@
-// Every colour Roomie uses outside the drawings. Change one here and it changes everywhere.
-export const colors = {
-  background: '#FBF9FF', // page background
-  card: '#FFFFFF', // surfaces that sit on the background
-  night: '#2A1A5E', // sky behind the house
-  primary: '#4B2A8C', // deep purple: main buttons and selected answers
-  primaryPressed: '#3A1F70', // darker purple while a button is held down
-  lilac: '#CDBDF0', // soft purple: outlines and tracks
-  coral: '#FF7A59', // deal-breakers
-  text: '#211833', // headings
-  textMuted: '#5E5570', // supporting text
-  onPrimary: '#FFFFFF', // text on top of purple
-};
-// Answer tiles take these in turn. Dark text is readable on all of them.
-export const tileColors = ['#FFD56B', '#A8E3CF', '#FFB9A3', '#CDBDF0'];
+import { Appearance, Platform } from 'react-native';
+
+import { palettes } from './palettes';
+import type { ColorName } from './palettes';
+
+// The website uses CSS variables, so it can switch between light and dark instantly.
+// The Android app follows the phone's setting when it starts.
+const native = palettes[Appearance.getColorScheme() === 'dark' ? 'dark' : 'light'];
+export const colors = Object.fromEntries(
+  Object.entries(native).map(([name, value]) => [name, Platform.OS === 'web' ? `var(--${name})` : value]),
+) as Record<ColorName, string>;
