@@ -1,6 +1,6 @@
 # Project status
 
-**Current milestone:** switch on the real app, where strangers in Bengaluru meet, match and chat. It is built and tested on a local copy of Supabase, and stays off until the real Supabase project is connected.
+**Current milestone:** the real app is live. Next, a small pilot in one or two areas.
 
 ## Built (web page tested in a browser; Android version bundles but is not yet confirmed on a real phone)
 - Welcome Screen and navigation (Expo Router)
@@ -14,11 +14,10 @@
 - The database scores people itself, so full answers never reach other users. 6,000 random pairs gave the same result as the TypeScript engine.
 - 14 privacy and safety tests run against the database as several real users
 
-## To switch the real app on
-1. Create the Supabase project (region: Mumbai) and run `supabase/migrations/20261229000000_roomie.sql` in it
-2. In Supabase's email sign-in settings, turn "Confirm email" off for the pilot
-3. Put the project URL and publishable key in `src/backend/config.ts`, then push
-4. Join with two test accounts on the live site and check the whole journey, then delete them
+## Switched on (29 December 2026)
+- Supabase project "Roomie" (free plan, Mumbai, the closest region to Bengaluru)
+- "Confirm email" is off for the pilot
+- All 14 privacy tests and the full two-person journey passed on the real database. Test accounts were deleted.
 
 ## Before inviting strangers
 - Ask a lawyer to check privacy, terms and India's data protection rules (DPDP Act)
@@ -44,7 +43,7 @@
 ## Known limits
 - Answers survive a refresh on the website, and are lost when the page or app closes.
 - Have someone who lives in Bengaluru check the area list and group notes.
-- Tested only on a local copy, not yet on Supabase itself.
+- Free Supabase projects pause after about a week without use. Open the Supabase dashboard to restore it.
 - Emails aren't confirmed and there is no password reset until an email service is added.
 - Someone determined can guess private answers or gender from who appears and which topics match. The privacy page says so.
 - Chat checks for new messages every 4 seconds. There are no notifications.
