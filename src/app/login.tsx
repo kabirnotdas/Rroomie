@@ -8,8 +8,8 @@ export default function LoginScreen() {
   return (
     <Page
       title="Log in isn’t ready yet"
-      intro="Roomie doesn’t have accounts yet. You can still try the lifestyle questions."
-      footer={<Button label="Try the questions" onPress={() => router.replace('/quiz/you/1')} />}
+      intro="Roomie doesn’t have accounts yet. You can still build your home and compare it with a friend."
+      footer={<Button label="Build my home" onPress={() => router.replace('/quiz/you/1')} />}
     />
   );
 }

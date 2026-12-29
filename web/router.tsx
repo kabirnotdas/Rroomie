@@ -25,11 +25,22 @@ const router = {
   dismissTo: go,
   replace: (path: string) => location.replace(`#${toHash(path)}`),
   back: () => history.back(),
+  // Moves within the questions. Going back replaces the address, so the
+  // browser's history doesn't fill up with repeats.
+  setParams: ({ person, step }: { person: string; step: string }) => {
+    const current = Number(currentRoute().split('-')[2]);
+    if (Number(step) < current) router.replace(`/quiz/${person}/${step}`);
+    else go(`/quiz/${person}/${step}`);
+  },
 };
 export const useRouter = () => router;
 
+// The route this screen was opened with. Reading the address directly could
+// give an old screen the new address just before it closes.
+export const RouteContext = createContext('');
+
 export function useLocalSearchParams() {
-  const [, person, step] = useRoute().split('-');
+  const [, person, step] = useContext(RouteContext).split('-');
   return { person, step };
 }
 
@@ -38,18 +49,8 @@ export function Redirect({ href }: { href: string }) {
   return null;
 }
 
-// Lets a screen set the text in the bar at the top.
-export const TitleContext = createContext<(title: string) => void>(() => {});
-function Screen({ options }: { options: { title?: string } }) {
-  const setTitle = useContext(TitleContext);
-  const title = options.title ?? '';
-  useEffect(() => {
-    setTitle(title);
-    return () => setTitle('');
-  }, [title, setTitle]);
-  return null;
-}
+// The web page has no built-in top bar, so screen options are ignored.
 export function Stack({ children }: { children?: ReactNode }) {
   return children;
 }
-Stack.Screen = Screen;
+Stack.Screen = (_: { options?: object }) => null;

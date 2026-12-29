@@ -4,9 +4,10 @@
 
 ## Built (web page tested in a browser; Android version bundles but is not yet confirmed on a real phone)
 - Welcome Screen and navigation (Expo Router)
-- Questionnaire: 34 questions, one per screen, with optional questions and deal-breakers
+- Questionnaire as a house: 34 answers fill six rooms, using sliders, tiles and neighbourhood cards
+- Each person gets a home name (such as The Midnight Host), just for fun
 - 43 Bengaluru areas in 8 groups, with hints for newcomers
-- Matching engine with 19 automated tests
+- Matching engine with 20 automated tests
 - Two people can compare answers on one device and see a score with reasons
 
 ## Founder's tasks
@@ -19,6 +20,8 @@
 - Supabase accounts and profiles, with Row Level Security
 
 ## Decisions
+- The questions must not feel like a form: every answer changes the drawing of the home.
+- Areas are picked from cards by name, not on a map (founder's choice).
 - Website first, Android app later, from the same code (founder asked for a website, December 2026).
 - The current page is a preview hosted on claude.ai. The real site needs its own hosting and domain, along with Supabase.
 - SDK 58: the version Expo Go on Google Play supported in December 2026. Plan an upgrade when it moves to SDK 59 (expected early January 2027).

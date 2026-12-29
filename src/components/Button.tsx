@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { colors } from '../theme/colors';
+import { display } from '../theme/fonts';
 
 type ButtonProps = {
   label: string;
@@ -31,8 +32,8 @@ export function Button({ label, onPress, variant = 'primary' }: ButtonProps) {
 const styles = StyleSheet.create({
   base: {
     minHeight: 54,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: 27,
+    borderWidth: 2,
     borderColor: colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 12,
@@ -43,7 +44,7 @@ const styles = StyleSheet.create({
   primaryPressed: { backgroundColor: colors.primaryPressed },
   secondary: { backgroundColor: 'transparent' },
   secondaryPressed: { backgroundColor: colors.lilac },
-  label: { fontSize: 17, fontWeight: '600' },
+  label: { fontFamily: display, fontSize: 19, lineHeight: 25, fontWeight: '700' },
   primaryLabel: { color: colors.onPrimary },
   secondaryLabel: { color: colors.primary },
 });

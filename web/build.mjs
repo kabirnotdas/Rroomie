@@ -14,7 +14,11 @@ await build({
   target: 'es2020',
   resolveExtensions: ['.web.tsx', '.web.ts', '.web.js', '.tsx', '.ts', '.js', '.json'],
   mainFields: ['browser', 'module', 'main'],
-  alias: { 'react-native': 'react-native-web', 'expo-router': here('router.tsx') },
+  alias: {
+    'react-native': 'react-native-web',
+    'expo-router': here('router.tsx'),
+    'react-native-svg': here('svg.ts'),
+  },
   define: { 'process.env.NODE_ENV': '"production"', __DEV__: 'false', global: 'window' },
 });
 await cp(here('index.html'), here('../dist-web/index.html'));

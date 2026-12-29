@@ -1,105 +1,96 @@
 import { useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../components/Button';
-import { TwoDoors } from '../components/TwoDoors';
+import { House } from '../home/House';
+import { useReduceMotion } from '../home/useReduceMotion';
+import type { Profile } from '../matching/questionnaire.ts';
 import { colors } from '../theme/colors';
+import { display } from '../theme/fonts';
+
+// Two made-up homes for the picture, to show how different lifestyles look.
+const calmHome: Profile = {
+  answers: {
+    situation: 0, moveIn: 2, stay: 2, rentMax: 5, bills: 0, bedtime: 0, wakeTime: 0, roomTidiness: 2,
+    privacy: 1, kitchenFood: 0, cooking: 2, dishes: 3, groceries: 2, sharedCleaning: 3, parties: 0,
+    nightNoise: 0, noiseTolerance: 0, alcohol: 0, friendsOver: 0, interaction: 0, smokes: 0,
+    smokingComfort: 0, pets: 1, petComfort: 1, workMode: 0, workHours: 0,
+  },
+  dealBreakers: {},
+  picks: { areas: ['Jayanagar'], languages: ['English', 'Kannada', 'Tamil'] },
+};
+const livelyHome: Profile = {
+  answers: {
+    situation: 2, moveIn: 0, stay: 0, rentMax: 7, bills: 2, bedtime: 4, wakeTime: 4, roomTidiness: 0,
+    privacy: 2, kitchenFood: 2, cooking: 0, dishes: 0, groceries: 0, sharedCook: 2, houseHelp: 2,
+    sharedCleaning: 0, parties: 2, nightNoise: 2, noiseTolerance: 2, alcohol: 2, friendsOver: 3,
+    overnightGuests: 1, interaction: 2, smokes: 0, pets: 0, workMode: 2, workHours: 2, callsAtHome: 2,
+  },
+  dealBreakers: {},
+  picks: { areas: ['Koramangala'], languages: ['English', 'Hindi', 'Marathi', 'Telugu', 'Punjabi'] },
+};
 
 export function WelcomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-
-  // Phones stack everything. Wide screens put the doors beside the text.
   const isWide = width >= 840;
-  const doorHeight = isWide
-    ? Math.min(height * 0.62, width * 0.34, 520)
-    : Math.min(Math.max(height * 0.25, 120), 230);
-
-  const words = (
-    <View>
-      <Text style={[styles.tagline, isWide && styles.taglineWide]} accessibilityRole="header">
-        Find a flatmate, not just a flat.
-      </Text>
-      <Text style={styles.body}>Your next home should feel right.</Text>
-      <Text style={styles.body}>Discover people whose lifestyle matches yours.</Text>
-    </View>
-  );
-  const actions = (
-    <View style={[styles.actions, isWide && styles.actionsWide]}>
-      <Button label="Get Started" onPress={() => router.push('/quiz/you/1')} />
-      <Button label="Log In" variant="secondary" onPress={() => router.push('/login')} />
-      <Text style={styles.preview}>
-        Early preview for Bengaluru: compare lifestyles with a friend. Meeting new flatmates comes next.
-      </Text>
-    </View>
-  );
+  const reduceMotion = useReduceMotion();
+  const [lively, setLively] = useState(true);
+  useEffect(() => {
+    if (reduceMotion) return;
+    const swap = setInterval(() => setLively((now) => !now), 3200);
+    return () => clearInterval(swap);
+  }, [reduceMotion]);
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        isWide && styles.contentWide,
-        { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
-      ]}
-    >
-      <Text style={styles.logo}>ROOMIE</Text>
-      {isWide ? (
-        <View style={styles.columns}>
-          <View style={styles.wordsColumn}>
-            {words}
-            {actions}
-          </View>
-          <TwoDoors height={doorHeight} />
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, isWide && [styles.contentWide, { height: Math.max(height, 620) }]]}>
+      <View
+        style={[
+          styles.sky,
+          { paddingTop: insets.top + 16 },
+          isWide ? styles.skyWide : { height: Math.max(270, height * 0.48) },
+        ]}
+      >
+        <Text style={styles.logo}>Roomie</Text>
+        <View style={styles.house}>
+          <House profile={lively ? livelyHome : calmHome} />
         </View>
-      ) : (
-        <>
-          <View style={styles.middle}>
-            <TwoDoors height={doorHeight} />
-            <View style={styles.wordsBelow}>{words}</View>
-          </View>
-          {actions}
-        </>
-      )}
+      </View>
+      <View style={[styles.words, isWide && styles.wordsWide, { paddingBottom: insets.bottom + 24 }]}>
+        <Text style={[styles.tagline, isWide && styles.taglineWide]} accessibilityRole="header">
+          Find a flatmate, not just a flat.
+        </Text>
+        <Text style={styles.body}>
+          Build your home room by room, then see whose lifestyle matches yours.
+        </Text>
+        <View style={styles.actions}>
+          <Button label="Build my home" onPress={() => router.push('/quiz/you/1')} />
+          <Button label="Log In" variant="secondary" onPress={() => router.push('/login')} />
+        </View>
+        <Text style={styles.preview}>
+          Early preview for Bengaluru: compare homes with a friend. Meeting new flatmates comes next.
+        </Text>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: {
-    flexGrow: 1,
-    width: '100%',
-    maxWidth: 480,
-    alignSelf: 'center',
-    paddingHorizontal: 24,
-  },
-  contentWide: { maxWidth: 1160, paddingHorizontal: 40 },
-  logo: { fontSize: 20, fontWeight: '800', letterSpacing: 3, color: colors.primary },
-  middle: { flexGrow: 1, justifyContent: 'center', paddingVertical: 24 },
-  wordsBelow: { marginTop: 32 },
-  columns: {
-    flexGrow: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 48,
-    paddingVertical: 24,
-  },
-  wordsColumn: { flex: 1, maxWidth: 520 },
-  tagline: {
-    marginBottom: 14,
-    fontSize: 36,
-    lineHeight: 42,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-    color: colors.text,
-  },
-  taglineWide: { fontSize: 56, lineHeight: 62, letterSpacing: -1, marginBottom: 20 },
-  body: { fontSize: 17, lineHeight: 26, color: colors.textMuted },
-  actions: { gap: 12 },
-  actionsWide: { marginTop: 32, maxWidth: 360 },
-  preview: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  content: { flexGrow: 1 },
+  contentWide: { flexDirection: 'row' },
+  sky: { backgroundColor: colors.night, paddingHorizontal: 20 },
+  skyWide: { flex: 1.15, paddingHorizontal: 32, paddingBottom: 24 },
+  logo: { fontFamily: display, fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#FFF' },
+  house: { flex: 1, marginTop: 4 },
+  words: { padding: 24, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  wordsWide: { flex: 1, maxWidth: 600, paddingHorizontal: 56, justifyContent: 'center' },
+  tagline: { fontFamily: display, fontSize: 36, lineHeight: 39, fontWeight: '800', color: colors.text },
+  taglineWide: { fontSize: 60, lineHeight: 62 },
+  body: { marginTop: 10, fontSize: 17, lineHeight: 25, color: colors.textMuted },
+  actions: { marginTop: 18, gap: 10 },
+  preview: { marginTop: 14, fontSize: 14, lineHeight: 20, color: colors.textMuted },
 });

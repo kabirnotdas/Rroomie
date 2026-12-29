@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { canBeShown, compare, sharedAreas, weights } from '../src/matching/compatibility.ts';
 import type { Account } from '../src/matching/compatibility.ts';
 import { anyArea, areaGroups } from '../src/matching/areas.ts';
+import { homeType } from '../src/home/homeType.ts';
 import { emptyProfile, firstUnanswered, questionIds, steps, withAnswer } from '../src/matching/questionnaire.ts';
 import type { Profile } from '../src/matching/questionnaire.ts';
 
@@ -150,4 +151,10 @@ test('every question has one screen, and no area is listed twice', () => {
   assert.deepEqual(steps.map((s) => s.id).sort(), [...questionIds, 'areas', 'languages'].sort());
   const areas = areaGroups.flatMap((group) => group.options);
   assert.equal(new Set(areas).size, areas.length);
+});
+
+test('home names follow sleep and social habits', () => {
+  assert.equal(homeType(person()).name, 'The Peaceful Nester');
+  assert.equal(homeType(person({ bedtime: 4 })).name, 'The Calm Night Owl');
+  assert.equal(homeType(person({ bedtime: 4, friendsOver: 3, parties: 2 })).name, 'The Midnight Host');
 });

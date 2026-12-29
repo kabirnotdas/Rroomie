@@ -1,34 +1,62 @@
 import { Redirect, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import type { ComponentRef } from 'react';
+import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../../components/Button';
-import { Page } from '../../../components/Page';
-import { canBeDealBreaker, MultiChoice, SingleChoice } from '../../../components/QuestionField';
-import { firstUnanswered, isAnswered, isPick, steps, withAnswer } from '../../../matching/questionnaire.ts';
+import { canBeDealBreaker, DealBreaker, Picks, Tiles } from '../../../components/Choices';
+import { Slider } from '../../../components/Slider';
+import { House } from '../../../home/House';
+import { firstUnanswered, isAnswered, isPick, roomNames, steps, withAnswer } from '../../../matching/questionnaire.ts';
 import type { Question } from '../../../matching/questionnaire.ts';
 import { useProfiles } from '../../../state/ProfilesContext';
 import { colors } from '../../../theme/colors';
+import { display } from '../../../theme/fonts';
 
-// One question. /quiz/you/1 is your first question.
+// The questions. The house stays on screen and only the step number changes,
+// so the camera can move from room to room.
 export default function QuizScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const params = useLocalSearchParams<{ person: string; step: string }>();
   const { profiles, setProfile } = useProfiles();
   const [showProblem, setShowProblem] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
   const person = params.person === 'friend' ? 'friend' : 'you';
   const number = Number(params.step);
   const step = steps[number - 1];
+
+  const goTo = (target: number) => {
+    clearTimeout(timer.current);
+    setShowProblem(false);
+    router.setParams({ person, step: String(target) });
+  };
+  const back = () => (number > 1 ? goTo(number - 1) : router.back());
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => scroll.current?.scrollTo({ y: 0, animated: false }), [number]);
+  // Android's own back button goes to the previous question.
+  const latestBack = useRef(back);
+  latestBack.current = back;
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
+      latestBack.current();
+      return true;
+    });
+    return () => listener.remove();
+  }, []);
+
   if (!step) return <Redirect href="/" />;
 
   const profile = profiles[person];
   const answered = isAnswered(step, profile);
   const isLast = number === steps.length;
-
-  const goTo = (target: number) => router.push(`/quiz/${person}/${target}`);
+  const isWide = width >= 840;
 
   const next = () => {
     if (!answered && !step.optional) return setShowProblem(true);
@@ -41,69 +69,136 @@ export default function QuizScreen() {
   const choose = (question: Question, answer: number) => {
     setShowProblem(false);
     setProfile(person, withAnswer(profile, question.id, answer));
-    // Move on by itself, with a short pause so the choice is visible.
-    // Stay if there is a deal-breaker to consider.
     clearTimeout(timer.current);
-    if (!isLast && !canBeDealBreaker(question, answer)) {
-      timer.current = setTimeout(() => goTo(number + 1), 220);
+    // Tiles move on by themselves, after a moment to see the room change.
+    // They wait if there is a deal-breaker to consider.
+    if (question.style === 'tiles' && !isLast && !canBeDealBreaker(question, answer)) {
+      timer.current = setTimeout(() => goTo(number + 1), 750);
     }
   };
 
-  return (
+  const roomSteps = steps.filter(({ room }) => room === step.room);
+  const doneInRoom = roomSteps.indexOf(step) + 1;
+  const firstRent = step.id === 'rentMax' ? (profile.answers.rentMin ?? 0) : 0;
+
+  const field = isPick(step) ? (
+    <Picks
+      question={step}
+      picked={profile.picks[step.id] ?? []}
+      onPick={(picked) => {
+        setShowProblem(false);
+        setProfile(person, { ...profile, picks: { ...profile.picks, [step.id]: picked } });
+      }}
+    />
+  ) : (
     <>
-      <Stack.Screen
-        options={{ title: `${person === 'you' ? 'You' : 'Your friend'}: ${number} of ${steps.length}` }}
-      />
-      <Page
-        progress={number / steps.length}
-        label={step.section}
-        title={step.prompt}
-        intro={step.hint}
-        footer={
-          <>
-            {showProblem ? (
-              <Text style={styles.problem} accessibilityLiveRegion="polite">
-                Please choose an answer to continue.
-              </Text>
-            ) : null}
-            <Button
-              label={isLast ? 'Finish' : step.optional && !answered ? 'Skip' : 'Continue'}
-              onPress={next}
-            />
-          </>
-        }
-      >
-        <View>
-          {isPick(step) ? (
-            <MultiChoice
-              question={step}
-              picked={profile.picks[step.id] ?? []}
-              onPick={(picked) => {
-                setShowProblem(false);
-                setProfile(person, { ...profile, picks: { ...profile.picks, [step.id]: picked } });
-              }}
-            />
-          ) : (
-            <SingleChoice
-              question={step}
-              answer={profile.answers[step.id]}
-              firstOption={step.id === 'rentMax' ? (profile.answers.rentMin ?? 0) : 0}
-              isDealBreaker={profile.dealBreakers[step.id] ?? false}
-              onAnswer={(answer) => choose(step, answer)}
-              onDealBreaker={(on) =>
-                setProfile(person, {
-                  ...profile,
-                  dealBreakers: { ...profile.dealBreakers, [step.id]: on },
-                })
-              }
-            />
-          )}
-        </View>
-      </Page>
+      {step.style === 'tiles' ? (
+        <Tiles question={step} answer={profile.answers[step.id]} onAnswer={(answer) => choose(step, answer)} />
+      ) : step.options.length - firstRent > 1 ? (
+        // The highest rent starts from the lowest rent already chosen.
+        <Slider
+          label={step.prompt}
+          options={step.options.slice(firstRent)}
+          value={answered ? profile.answers[step.id]! - firstRent : undefined}
+          onChange={(value) => choose(step, value + firstRent)}
+        />
+      ) : (
+        <Tiles
+          question={{ ...step, options: step.options.slice(firstRent) }}
+          answer={answered ? 0 : undefined}
+          onAnswer={() => choose(step, firstRent)}
+        />
+      )}
+      {canBeDealBreaker(step, profile.answers[step.id]) ? (
+        <DealBreaker
+          label={step.dealBreaker!.label}
+          on={profile.dealBreakers[step.id] ?? false}
+          onChange={(on) =>
+            setProfile(person, { ...profile, dealBreakers: { ...profile.dealBreakers, [step.id]: on } })
+          }
+        />
+      ) : null}
     </>
+  );
+
+  return (
+    <View style={[styles.screen, isWide && styles.screenWide]}>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={isWide ? styles.sceneWide : { height: Math.min(300, height * 0.34) + insets.top }}>
+        <House profile={profile} room={step.room} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          onPress={back}
+          style={[styles.back, { top: insets.top + 12 }]}
+        >
+          <Text style={styles.backArrow}>←</Text>
+        </Pressable>
+      </View>
+      <View style={[styles.panel, isWide && styles.panelWide]}>
+        <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={[styles.content, isWide && styles.contentWide]}>
+          <View style={styles.where}>
+            <Text style={styles.room}>
+              {person === 'you' ? roomNames[step.room] : `Your friend’s ${roomNames[step.room].toLowerCase()}`}
+            </Text>
+            <View style={styles.dots} role="img" aria-label={`Question ${doneInRoom} of ${roomSteps.length} in this room`}>
+              {roomSteps.map(({ id }, index) => (
+                <View key={id} style={[styles.dot, index < doneInRoom && styles.dotDone]} />
+              ))}
+            </View>
+          </View>
+          <Text style={styles.prompt} accessibilityRole="header">
+            {step.prompt}
+          </Text>
+          {step.hint ? <Text style={styles.hint}>{step.hint}</Text> : null}
+          <View key={step.id} style={styles.field}>
+            {field}
+          </View>
+        </ScrollView>
+        <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
+          {showProblem ? (
+            <Text style={styles.problem} accessibilityLiveRegion="polite">
+              Pick something first, then we’ll move on.
+            </Text>
+          ) : null}
+          <Button
+            label={isLast ? 'See my home' : step.optional && !answered ? 'Skip' : 'Next'}
+            onPress={next}
+          />
+        </View>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  problem: { fontSize: 15, lineHeight: 21, color: colors.primary, fontWeight: '600' },
+  screen: { flex: 1, backgroundColor: colors.background },
+  screenWide: { flexDirection: 'row' },
+  sceneWide: { flex: 1.15 },
+  back: {
+    position: 'absolute',
+    left: 14,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#FFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backArrow: { fontSize: 22, lineHeight: 28, color: colors.primary },
+  panel: { flex: 1 },
+  panelWide: { justifyContent: 'center' },
+  scroll: { flex: 1 },
+  content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 20, paddingBottom: 12 },
+  contentWide: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 40, paddingVertical: 40 },
+  where: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  room: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: colors.primary },
+  dots: { flexDirection: 'row', gap: 5 },
+  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#E4DAF8' },
+  dotDone: { backgroundColor: colors.primary },
+  prompt: { fontFamily: display, marginTop: 6, fontSize: 28, lineHeight: 34, fontWeight: '700', color: colors.text },
+  hint: { marginTop: 4, fontSize: 15, lineHeight: 22, color: colors.textMuted },
+  field: { marginTop: 18 },
+  footer: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 8, gap: 10 },
+  problem: { fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.primary },
 });

@@ -16,6 +16,7 @@ Find a flatmate, not just a flat. A website and Android app that match working p
 - `src/matching/questionnaire.ts`: every question and answer option
 - `src/matching/areas.ts`: Bengaluru areas and their groups
 - `src/matching/compatibility.ts`: weights, deal-breakers and scoring
+- `src/home/`: the drawn house and what each answer changes in it
 - `src/components/`: reusable pieces, such as buttons
 - `src/state/`: answers held while the app is open
 - `src/theme/`: shared colours

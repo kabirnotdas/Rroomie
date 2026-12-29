@@ -1,5 +1,5 @@
 // Starting point of the published web page. It shows the same screens as the app.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -13,10 +13,10 @@ import { ProfilesProvider } from '../src/state/ProfilesContext';
 import { emptyProfile } from '../src/matching/questionnaire.ts';
 import type { Profiles } from '../src/state/ProfilesContext';
 import { colors } from '../src/theme/colors';
-import { currentRoute, TitleContext, useRoute } from './router';
+import { currentRoute, RouteContext, useRoute } from './router';
 
 function screenFor(route: string) {
-  if (route.startsWith('quiz-')) return <QuizScreen key={route} />;
+  if (route.startsWith('quiz-')) return <QuizScreen key={route.split('-')[1]} />;
   if (route === 'login') return <LoginScreen />;
   if (route === 'handover') return <HandoverScreen />;
   if (route === 'result') return <ResultScreen />;
@@ -25,11 +25,12 @@ function screenFor(route: string) {
 
 function Site() {
   const route = useRoute();
-  const [title, setTitle] = useState('');
   const screen = screenFor(route);
   if (!screen) return <WelcomeScreen />;
+  // The questions draw their own back button.
+  if (route.startsWith('quiz-')) return <RouteContext.Provider value={route}>{screen}</RouteContext.Provider>;
   return (
-    <TitleContext.Provider value={setTitle}>
+    <>
       <View style={styles.bar}>
         <Pressable
           accessibilityRole="button"
@@ -39,26 +40,23 @@ function Site() {
         >
           <Text style={styles.arrow}>←</Text>
         </Pressable>
-        <Text style={styles.title}>{title}</Text>
       </View>
       {screen}
-    </TitleContext.Provider>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    width: '100%',
-    maxWidth: 480,
-    alignSelf: 'center',
-    minHeight: 60,
-    paddingHorizontal: 12,
-    flexDirection: 'row',
+  bar: { backgroundColor: colors.night, padding: 12 },
+  back: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#FFF',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  arrow: { fontSize: 24, color: colors.primary },
-  title: { fontSize: 17, color: colors.primary },
+  arrow: { fontSize: 22, lineHeight: 28, color: colors.primary },
 });
 
 type Saved = { route?: string; profiles?: Profiles };
