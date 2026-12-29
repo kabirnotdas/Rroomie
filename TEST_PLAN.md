@@ -13,6 +13,9 @@ With two people on two phones, once the real app is on:
 - [ ] The selfie check opens the front camera, and an approved selfie shows "Photos checked"
 - [ ] Show distance asks for permission, and a second phone sees "About … km away"
 - [ ] "Tell us more about yourself" can be skipped
+- [ ] After a like, the app says you're waiting for the other person, and Chats lists them
+- [ ] Someone who picked another area appears after everyone from yours, marked "Different area"
+- [ ] A report appears under Profile > Reports for the team, and Suspend hides that person
 
 Database: `tests/backend/` runs against a local copy only, never the real project.
 

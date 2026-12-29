@@ -6,20 +6,18 @@ import { canEmail } from '../backend/config';
 import { deleteAccount, getBlocked, getCheckStatus, logOut, messageOf, unblock, updateProfile } from '../backend/api';
 import type { CheckStatus, Details, MyProfile } from '../backend/api';
 import { Button } from '../components/Button';
-import { Chip } from '../components/Choices';
 import { DetailsForm, detailsProblem } from '../components/DetailsForm';
 import { Problem } from '../components/Field';
 import { Location } from '../components/Location';
 import { MembersOnly } from '../components/MembersOnly';
 import { Page } from '../components/Page';
+import { Row, Rows, SwitchRow } from '../components/Rows';
 import { Tabs } from '../components/Tabs';
 import { ThemePicker } from '../components/ThemePicker';
 import { homeType } from '../home/homeType';
-import { House } from '../home/House';
 import { PhotoViewer } from '../photos/PhotoViewer';
 import { useSession } from '../state/SessionContext';
 import { colors } from '../theme/colors';
-import { display } from '../theme/fonts';
 
 export default function MeScreen() {
   return <MembersOnly>{(profile) => <Me profile={profile} />}</MembersOnly>;
@@ -74,72 +72,51 @@ function Me({ profile }: { profile: MyProfile }) {
   }
 
   const { name, occupation, bio, interests, hometown, gender, open_to } = profile;
+  const selfie = check && profile.photos.length >= 2 ? check.status : null;
   return (
-    <Page
-      picture={
-        <View style={styles.house}>
-          {profile.photos.length > 0 ? (
-            <PhotoViewer files={profile.photos} name={name} height={300} />
-          ) : (
-            <House profile={profile.home} />
-          )}
-        </View>
-      }
-      title={name}
-      intro={`${occupation}. ${homeType(profile.home).name}.`}
-      tabs={<Tabs current="/me" />}
-    >
-      {bio ? <Text style={styles.text}>{bio}</Text> : null}
+    <Page title={name} intro={occupation} tabs={<Tabs current="/me" />}>
+      <View style={styles.photo}>
+        <PhotoViewer files={profile.photos} name={name} height={380} />
+      </View>
       <Problem>{problem}</Problem>
-      {check?.status === 'checked' ? <Text style={styles.checked}>✓ Your photos are checked</Text> : null}
-      <View style={styles.actions}>
-        {check?.isTeam ? (
-          <Button label={`Check selfies (${check.toReview} waiting)`} onPress={() => router.push('/review')} />
-        ) : null}
-        {check && check.status !== 'checked' && profile.photos.length >= 2 ? (
-          <Button
-            label={{ none: 'Prove it’s you with a selfie', waiting: 'Selfie sent. We’re checking it', declined: 'Selfie didn’t match. Try again' }[check.status]}
-            disabled={check.status === 'waiting'}
+      {check?.isTeam ? (
+        <Rows title="Roomie team">
+          <Row label="Check selfies" count={check.toReview} onPress={() => router.push('/review')} />
+          <Row label="Reports" count={check.reports} onPress={() => router.push('/reports')} />
+        </Rows>
+      ) : null}
+      <Rows title="Your profile">
+        {selfie === 'checked' ? <Row label="Photos checked" note="Your selfie matched your photos" disabled onPress={() => {}} /> : null}
+        {selfie === 'waiting' ? <Row label="Selfie sent" note="We’re checking it" disabled onPress={() => {}} /> : null}
+        {selfie === 'none' || selfie === 'declined' ? (
+          <Row
+            label="Prove it’s you with a selfie"
+            note={selfie === 'declined' ? 'The last one didn’t match. Try again' : 'Get “Photos checked” on your profile'}
             onPress={() => router.push('/selfie')}
           />
         ) : null}
-        <Button label="Change my photos" variant="secondary" onPress={() => router.push('/photos')} />
-        <Button label="Change my home" variant="secondary" onPress={() => router.push('/quiz/you/1')} />
-        <Button label="Change my areas" variant="secondary" onPress={() => router.push('/quiz/you/2')} />
-        <Button label="Edit my details" variant="secondary" onPress={() => setDraft({ name, occupation, bio, interests, hometown, gender, open_to })} />
-        <Button
-          label={profile.is_active ? 'Pause my profile' : 'Start looking again'}
-          variant="secondary"
-          onPress={() => run(async () => { await updateProfile(profile.id, { is_active: !profile.is_active }); await refresh(); })}
+        <Row label="Photos" onPress={() => router.push('/photos')} />
+        <Row label="About you" note={bio ? undefined : 'Add a few lines so people know you'} onPress={() => setDraft({ name, occupation, bio, interests, hometown, gender, open_to })} />
+        <Row label="How you live" note={homeType(profile.home).name} onPress={() => router.push('/quiz/you/1')} />
+        <Row label="Areas" note={(profile.home.picks.areas ?? []).join(', ')} onPress={() => router.push('/quiz/you/2')} />
+      </Rows>
+      <Rows title="Settings">
+        <SwitchRow
+          label="Show me to new people"
+          note={profile.is_active ? undefined : 'You’re paused. Your chats still work'}
+          on={profile.is_active}
+          onChange={(on) => run(async () => { await updateProfile(profile.id, { is_active: on }); await refresh(); })}
         />
-        <Button label="What others can see" variant="secondary" onPress={() => router.push('/privacy')} />
-        <Button label="Log out" variant="secondary" onPress={() => run(logOut)} />
-      </View>
-      <Text style={styles.heading} accessibilityRole="header">
-        Distance
-      </Text>
-      <Location profile={profile} />
-      {canEmail ? (
-        <>
-          <Text style={styles.heading} accessibilityRole="header">
-            Email alerts
-          </Text>
-          <Text style={styles.text}>
-            We can email you about new people who fit, matches and unread messages. Login codes always arrive.
-          </Text>
-          <View style={styles.chips} role="radiogroup" aria-label="Email alerts">
-            {[true, false].map((on) => (
-              <Chip
-                key={String(on)}
-                label={on ? 'On' : 'Off'}
-                role="radio"
-                selected={profile.email_alerts === on}
-                onPress={() => run(async () => { await updateProfile(profile.id, { email_alerts: on }); await refresh(); })}
-              />
-            ))}
-          </View>
-        </>
-      ) : null}
+        <Location profile={profile} />
+        {canEmail ? (
+          <SwitchRow
+            label="Email alerts"
+            note="New people who fit, matches and unread messages"
+            on={profile.email_alerts}
+            onChange={(on) => run(async () => { await updateProfile(profile.id, { email_alerts: on }); await refresh(); })}
+          />
+        ) : null}
+      </Rows>
       {Platform.OS === 'web' ? (
         <>
           <Text style={styles.heading} accessibilityRole="header">
@@ -149,49 +126,38 @@ function Me({ profile }: { profile: MyProfile }) {
         </>
       ) : null}
       {blocked.length > 0 ? (
-        <>
-          <Text style={styles.heading} accessibilityRole="header">
-            People you’ve blocked
-          </Text>
+        <Rows title="People you’ve blocked. Tap to unblock">
           {blocked.map((person) => (
-            <View key={person.id} style={styles.blocked}>
-              <Text style={[styles.text, styles.blockedName]}>{person.name}</Text>
-              <Button
-                label="Unblock"
-                variant="secondary"
-                onPress={() => run(async () => { await unblock(person.id); setBlocked(blocked.filter((b) => b.id !== person.id)); })}
-              />
-            </View>
+            <Row
+              key={person.id}
+              label={person.name}
+              note="Unblock"
+              onPress={() => run(async () => { await unblock(person.id); setBlocked(blocked.filter((b) => b.id !== person.id)); })}
+            />
           ))}
-        </>
+        </Rows>
       ) : null}
-      <Text style={styles.heading} accessibilityRole="header">
-        Delete account
-      </Text>
-      <Text style={styles.text}>
-        This removes your profile, matches and messages straight away. It can’t be undone.
-      </Text>
-      <View style={styles.actions}>
-        {deleting ? (
-          <>
-            <Button label="Yes, delete everything" onPress={() => run(deleteAccount)} />
-            <Button label="Keep my account" variant="secondary" onPress={() => setDeleting(false)} />
-          </>
-        ) : (
-          <Button label="Delete my account" variant="secondary" onPress={() => setDeleting(true)} />
-        )}
-      </View>
+      <Rows title="Account">
+        <Row label="Privacy" note="What others can see, and what we keep" onPress={() => router.push('/privacy')} />
+        <Row label="Log out" onPress={() => run(logOut)} />
+        <Row label="Delete my account" danger onPress={() => setDeleting(!deleting)} />
+      </Rows>
+      {deleting ? (
+        <View style={styles.actions}>
+          <Text style={styles.text}>
+            This removes your profile, photos, matches and messages straight away. It can’t be undone.
+          </Text>
+          <Button label="Yes, delete everything" onPress={() => run(deleteAccount)} />
+          <Button label="Keep my account" variant="secondary" onPress={() => setDeleting(false)} />
+        </View>
+      ) : null}
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
-  house: { height: 300, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  checked: { marginTop: 8, fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.primary },
-  text: { marginTop: 8, fontSize: 16, lineHeight: 23, color: colors.text },
-  heading: { fontFamily: display, marginTop: 34, fontSize: 18, lineHeight: 25, fontWeight: '600', color: colors.text },
-  chips: { flexDirection: 'row', gap: 8, marginTop: 10 },
-  actions: { marginTop: 18, gap: 10 },
-  blocked: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
-  blockedName: { flex: 1, marginTop: 0 },
+  photo: { marginTop: 18, borderRadius: 12, overflow: 'hidden' },
+  text: { marginBottom: 8, fontSize: 16, lineHeight: 23, color: colors.text },
+  heading: { marginTop: 32, fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.textMuted },
+  actions: { marginTop: 16, gap: 4 },
 });

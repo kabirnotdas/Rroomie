@@ -9,7 +9,7 @@ import { display } from '../theme/fonts';
 
 type TilesProps = { question: Question; answer: number | undefined; onAnswer: (answer: number) => void };
 
-// Big tiles, side by side.
+// One full-width row per answer.
 export function Tiles({ question, answer, onAnswer }: TilesProps) {
   return (
     <View style={styles.tiles} accessibilityRole="radiogroup" accessibilityLabel={question.prompt}>
@@ -130,25 +130,9 @@ export function canBeDealBreaker(question: Question, answer: number | undefined)
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  tile: {
-    flexGrow: 1,
-    flexBasis: 92,
-    minHeight: 112,
-    borderRadius: 16,
-    paddingHorizontal: 5,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tileText: {
-    fontFamily: display,
-    fontSize: 16,
-    lineHeight: 21,
-    fontWeight: '600',
-    textAlign: 'center',
-    color: colors.text,
-  },
+  tiles: { gap: 8 },
+  tile: { minHeight: 60, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 14, justifyContent: 'center' },
+  tileText: { fontSize: 18, lineHeight: 25, fontWeight: '500', color: colors.text },
   pressed: { transform: [{ scale: 0.96 }] },
   onPrimary: { color: colors.onPrimary },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -164,7 +148,7 @@ const styles = StyleSheet.create({
   chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontSize: 16, lineHeight: 22, color: colors.text },
   cards: { gap: 10 },
-  card: { borderRadius: 20, overflow: 'hidden' },
+  card: { borderRadius: 12, overflow: 'hidden' },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16 },
   cardWords: { flex: 1 },
   cardTitle: { fontFamily: display, fontSize: 17, lineHeight: 24, fontWeight: '600', color: colors.text },

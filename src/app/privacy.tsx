@@ -9,7 +9,7 @@ import { display } from '../theme/fonts';
 const parts = [
   {
     title: 'People who could match you see',
-    text: 'Your photos, first name, age, job, anything you add about yourself, areas you both chose, languages you both speak, and how well you match. They also see your rent range, move-in time, length of stay, sleep times, work style, tidiness, cooking, parties, pets, and how social you are.',
+    text: 'Your photos, first name, age, job, anything you add about yourself, areas you both chose (or the areas you want, if you share none), languages you both speak, and how well you match. They also see your rent range, move-in time, length of stay, sleep times, work style, tidiness, cooking, parties, pets, and how social you are.',
   },
   {
     title: 'Topics, not answers',
@@ -17,7 +17,7 @@ const parts = [
   },
   {
     title: 'Nobody else sees',
-    text: 'Your email, birthday, who you’re open to living with, your other areas, or who you liked and passed.',
+    text: 'Your email, birthday, who you’re open to living with, your other areas if you share one, or who you liked and passed.',
   },
   {
     title: 'What people can guess',
@@ -33,7 +33,7 @@ const parts = [
   },
   {
     title: 'What Roomie keeps',
-    text: 'Your account, photos, answers, likes and messages, so the app can work. The person who runs Roomie can look at them to handle reports and fix problems. Roomie doesn’t sell your data, show ads or follow where you go.',
+    text: 'Your account, photos, answers, likes and messages, so the app can work. The person who runs Roomie can look at them to handle reports and fix problems. If someone reports you, that includes your chat with them. Roomie doesn’t sell your data, show ads or follow where you go.',
   },
   {
     title: 'You’re in control',

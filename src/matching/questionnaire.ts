@@ -66,7 +66,7 @@ export const steps: Step[] = [
     room: 'hall',
     id: 'areas',
     prompt: 'Which part of Bengaluru feels like home?',
-    hint: 'New here? Open the card nearest your office. You only match with people who share an area, so pick a few.',
+    hint: 'New here? Open the card nearest your office. You’ll see people who picked the same areas first.',
     groups: areaGroups,
   },
   {

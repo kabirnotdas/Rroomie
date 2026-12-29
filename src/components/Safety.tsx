@@ -8,13 +8,14 @@ import { Button } from './Button';
 import { Chip } from './Choices';
 import { Field, Problem } from './Field';
 
-const reasons: { id: ReportReason; label: string }[] = [
-  { id: 'fake', label: 'Fake profile or photos' },
-  { id: 'scam', label: 'Asking for money' },
-  { id: 'harassment', label: 'Harassment' },
-  { id: 'unsafe', label: 'I feel unsafe' },
-  { id: 'other', label: 'Something else' },
-];
+export const reasonNames: Record<ReportReason, string> = {
+  fake: 'Fake profile or photos',
+  scam: 'Asking for money',
+  harassment: 'Harassment',
+  unsafe: 'I feel unsafe',
+  other: 'Something else',
+};
+const reasons = Object.entries(reasonNames) as [ReportReason, string][];
 
 type SafetyProps = { id: string; name: string; onGone: () => void };
 
@@ -47,10 +48,10 @@ export function Safety({ id, name, onGone }: SafetyProps) {
       {open ? (
         <View style={styles.panel}>
           <Text style={styles.text}>
-            Blocking ends any chat and hides you from each other. {name} isn’t told. To report as well, choose a reason:
+            Blocking ends any chat and hides you from each other. {name} isn’t told. If you also choose a reason, the Roomie team looks at their profile and your chat, and can suspend them.
           </Text>
           <View style={styles.chips}>
-            {reasons.map(({ id: key, label }) => (
+            {reasons.map(([key, label]) => (
               <Chip key={key} label={label} selected={reason === key} onPress={() => setReason(reason === key ? null : key)} />
             ))}
           </View>

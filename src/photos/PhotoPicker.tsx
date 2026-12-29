@@ -32,7 +32,6 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
 
   return (
     <View style={styles.box}>
-      <Text style={styles.label}>Your photos</Text>
       <Text style={styles.hint}>
         Add at least {minPhotos} clear photos of yourself, up to {maxPhotos}. No group photos, celebrities or cartoons. The first one is
         your main photo.
@@ -74,11 +73,10 @@ export function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
 }
 
 const styles = StyleSheet.create({
-  box: { marginTop: 22, gap: 6 },
-  label: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.text },
-  hint: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  box: { marginTop: 10, gap: 6 },
+  hint: { fontSize: 16, lineHeight: 23, color: colors.textMuted },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 6 },
-  cell: { width: 100, height: 128, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.soft },
+  cell: { width: 104, height: 138, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.soft },
   photo: { width: '100%', height: '100%' },
   remove: { position: 'absolute', top: 0, right: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   removeText: {

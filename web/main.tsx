@@ -1,7 +1,7 @@
 // Starting point of the published web page. It shows the same screens as the app.
 import { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import ChatScreen from '../src/app/chat/[id]';
@@ -14,6 +14,7 @@ import MeScreen from '../src/app/me';
 import PhotosScreen from '../src/app/photos';
 import PrivacyScreen from '../src/app/privacy';
 import QuizScreen from '../src/app/quiz/[person]/[step]';
+import ReportsScreen from '../src/app/reports';
 import ResultScreen from '../src/app/result';
 import ReviewScreen from '../src/app/review';
 import SelfieScreen from '../src/app/selfie';
@@ -22,6 +23,7 @@ import { ProfilesProvider } from '../src/state/ProfilesContext';
 import { emptyProfile } from '../src/matching/questionnaire.ts';
 import type { Profiles } from '../src/state/ProfilesContext';
 import { SessionProvider } from '../src/state/SessionContext';
+import { Icon } from '../src/components/Icon';
 import { colors } from '../src/theme/colors';
 import { currentRoute, RouteContext, useRoute } from './router';
 
@@ -35,6 +37,7 @@ function screenFor(route: string) {
   if (route === 'me') return <MeScreen />;
   if (route === 'photos') return <PhotosScreen />;
   if (route === 'selfie') return <SelfieScreen />;
+  if (route === 'reports') return <ReportsScreen />;
   if (route === 'review') return <ReviewScreen />;
   if (route === 'privacy') return <PrivacyScreen />;
   if (route === 'handover') return <HandoverScreen />;
@@ -58,7 +61,7 @@ function Site() {
           onPress={() => history.back()}
           style={styles.back}
         >
-          <Text style={styles.arrow}>←</Text>
+          <Icon name="back" color={colors.text} />
         </Pressable>
       </View>
       {screen}
@@ -67,16 +70,14 @@ function Site() {
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: colors.scene, padding: 12 },
+  bar: { backgroundColor: colors.background, paddingHorizontal: 10, paddingTop: 10 },
   back: {
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  arrow: { fontSize: 22, lineHeight: 28, color: colors.primary },
 });
 
 type Saved = { route?: string; profiles?: Profiles };

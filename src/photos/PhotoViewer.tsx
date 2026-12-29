@@ -55,8 +55,8 @@ const styles = StyleSheet.create({
   missing: { textAlign: 'center', fontSize: 15, color: colors.textMuted },
   sides: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, flexDirection: 'row' },
   side: { flex: 1 },
-  bars: { position: 'absolute', bottom: 10, left: 14, right: 14, flexDirection: 'row', gap: 5 },
-  // White with a dark edge, because it sits on photos of any colour.
-  bar: { flex: 1, height: 5, borderRadius: 3, borderWidth: 1, borderColor: 'rgba(0,0,0,0.35)', backgroundColor: 'rgba(255,255,255,0.45)' },
+  bars: { position: 'absolute', top: 10, left: 12, right: 12, flexDirection: 'row', gap: 5 },
+  // White with a soft shadow, because it sits on photos of any colour.
+  bar: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.45)', boxShadow: '0 0 3px rgba(0,0,0,0.5)' },
   barOn: { backgroundColor: '#FFFFFF' },
 });

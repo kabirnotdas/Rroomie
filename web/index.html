@@ -10,8 +10,8 @@
 <meta property="og:image" content="https://kabirnotdas.github.io/Rroomie/share.png">
 <meta property="og:url" content="https://kabirnotdas.github.io/Rroomie/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 15 16 2l15 13z' fill='%231F5A47'/%3E%3Cpath d='M5 15h22v15H5z' fill='%238FB5A5'/%3E%3Cpath d='M12 30v-7a4 4 0 0 1 8 0v7z' fill='%23FFFFFF'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M1 15 16 2l15 13z' fill='%23151515'/%3E%3Cpath d='M5 15h22v15H5z' fill='%23FFB31F'/%3E%3Cpath d='M12 30v-7a4 4 0 0 1 8 0v7z' fill='%23151515'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap">
 <script>
 try { document.documentElement.dataset.theme = localStorage.getItem('roomie-theme') || 'auto' } catch {}
 </script>
@@ -20,7 +20,9 @@ try { document.documentElement.dataset.theme = localStorage.getItem('roomie-them
 html,body{height:100%;margin:0;background:var(--background)}
 body{overflow:hidden}
 #root{display:flex;height:100%}
-body,input,textarea,svg text{font-family:Inter,system-ui,sans-serif}
+body,input,textarea,svg text{font-family:'Schibsted Grotesk',system-ui,sans-serif}
+/* react-native-web gives every text the device's font, so this has to insist */
+#root *{font-family:'Schibsted Grotesk',system-ui,sans-serif !important}
 :focus-visible{outline:3px solid var(--primary);outline-offset:3px}
 </style>
 </head>

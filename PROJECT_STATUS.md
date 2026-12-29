@@ -21,7 +21,7 @@
 
 ## Before inviting strangers
 - Ask a lawyer to check privacy, terms and India's data protection rules (DPDP Act)
-- Check reports daily: Supabase > Table Editor > `reports`. To suspend someone, set `is_suspended` to true in `profiles`.
+- Check reports daily: Profile > Reports, in the app. It shows the profile and their chat, and can suspend or restore someone. A suspended person could still join again with a new email.
 - Add an email service, so people can confirm their email and reset a password
 - Fill one or two areas first. An empty Discover page is the biggest risk to the product.
 
@@ -41,7 +41,7 @@
 - "Photos checked" means a person on the team compared a live selfie, in a random pose, with the photos. It is optional, isn't an ID check, and uses no face-recognition software. The selfie is deleted after the decision.
 - To let someone check selfies, add their user id to `private.admins` in Supabase. They then see "Check selfies" in My profile.
 - First area to fill: HSR Layout.
-- Look: clean and calm, Inter font, neutrals with one green accent, light and dark mode (founder's choice, December 2026). Colours live in `src/theme/palettes.ts`.
+- Look: Bumble-style. Black, white and marigold, Schibsted Grotesk, full-screen photos, round Pass and Like buttons, one question per screen (founder's request, December 2026). Colours live in `src/theme/palettes.ts`.
 - An empty Discover page says Roomie is new and offers an invite. Never use fake profiles.
 - The questions must not feel like a form: every answer changes the drawing of the home.
 - Areas are picked from cards by name, not on a map (founder's choice).
@@ -49,7 +49,7 @@
 - The preview is hosted free on GitHub Pages at https://kabirnotdas.github.io/Rroomie/. Every push to main is checked and then deployed. The real launch needs its own hosting and domain, along with Supabase.
 - SDK 58: the version Expo Go on Google Play supported in December 2026. Plan an upgrade when it moves to SDK 59 (expected early January 2027).
 - Matching weights follow the blueprint. Scoring inside each category is a first guess to tune with real feedback.
-- Two people must share at least one exact area. Neighbouring areas don't count, so the page suggests choosing a few.
+- People who picked the same area come first, then everyone else who fits, marked "Different area" (founder's request). Rent, deal-breakers and gender choices still rule people out.
 - Two people who both already have a flat are not matched.
 - Move-in date, length of stay, room type and bills are pointed out but not scored.
 - Smoking and pets have no weight, but a mismatch is always listed as a difference.

@@ -6,7 +6,7 @@ import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
 
 type PageProps = {
-  picture?: ReactNode; // shown above the title
+  picture?: ReactNode; // shown above the title, edge to edge
   title: string;
   intro?: string;
   children?: ReactNode;
@@ -40,9 +40,9 @@ export function Page({ picture, title, intro, children, footer, tabs }: PageProp
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
-  sky: { backgroundColor: colors.scene, padding: 16 },
+  sky: { backgroundColor: colors.scene },
   content: { width: '100%', maxWidth: 600, alignSelf: 'center', padding: 20, paddingBottom: 32 },
-  title: { fontFamily: display, fontSize: 28, lineHeight: 35, fontWeight: '700', color: colors.text },
+  title: { fontFamily: display, fontSize: 32, lineHeight: 37, fontWeight: '800', letterSpacing: -0.8, color: colors.text },
   intro: { marginTop: 8, fontSize: 17, lineHeight: 25, color: colors.textMuted },
-  footer: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 10, gap: 10 },
+  footer: { width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 10, gap: 4 },
 });

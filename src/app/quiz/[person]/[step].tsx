@@ -5,6 +5,7 @@ import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, Text, useWind
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../../components/Button';
+import { Icon } from '../../../components/Icon';
 import { canBeDealBreaker, DealBreaker, Picks, Tiles } from '../../../components/Choices';
 import { Slider } from '../../../components/Slider';
 import { House } from '../../../home/House';
@@ -93,8 +94,6 @@ export default function QuizScreen() {
     }
   };
 
-  const roomSteps = steps.filter(({ room }) => room === step.room);
-  const doneInRoom = roomSteps.indexOf(step) + 1;
   const firstRent = step.id === 'rentMax' ? (profile.answers.rentMin ?? 0) : 0;
 
   const field = isPick(step) ? (
@@ -148,20 +147,21 @@ export default function QuizScreen() {
           onPress={back}
           style={[styles.back, { top: insets.top + 12 }]}
         >
-          <Text style={styles.backArrow}>←</Text>
+          <Icon name="back" color={colors.text} />
         </Pressable>
       </View>
       <View style={[styles.panel, isWide && styles.panelWide]}>
+        <View style={styles.progress}>
+          <View style={[styles.progressDone, { width: `${(100 * number) / steps.length}%` }]} />
+        </View>
         <ScrollView ref={scroll} style={styles.scroll} contentContainerStyle={[styles.content, isWide && styles.contentWide]}>
           <View style={styles.where}>
             <Text style={styles.room}>
               {person === 'you' ? roomNames[step.room] : `Your friend’s ${roomNames[step.room].toLowerCase()}`}
             </Text>
-            <View style={styles.dots} role="img" aria-label={`Question ${doneInRoom} of ${roomSteps.length} in this room`}>
-              {roomSteps.map(({ id }, index) => (
-                <View key={id} style={[styles.dot, index < doneInRoom && styles.dotDone]} />
-              ))}
-            </View>
+            <Text style={styles.room}>
+              {number} of {steps.length}
+            </Text>
           </View>
           <Text style={styles.prompt} accessibilityRole="header">
             {step.prompt}
@@ -202,18 +202,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backArrow: { fontSize: 22, lineHeight: 28, color: colors.primary },
   panel: { flex: 1 },
+  progress: { height: 5, backgroundColor: colors.soft },
+  progressDone: { height: 5, backgroundColor: colors.accent },
   panelWide: { justifyContent: 'center' },
   scroll: { flex: 1 },
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', padding: 20, paddingBottom: 12 },
   contentWide: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 40, paddingVertical: 40 },
   where: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  room: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: colors.primary },
-  dots: { flexDirection: 'row', gap: 5 },
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: colors.outline },
-  dotDone: { backgroundColor: colors.primary },
-  prompt: { fontFamily: display, marginTop: 6, fontSize: 23, lineHeight: 31, fontWeight: '700', color: colors.text },
+  room: { fontSize: 15, lineHeight: 22, fontWeight: '500', color: colors.textMuted },
+  prompt: { fontFamily: display, marginTop: 6, fontSize: 28, lineHeight: 34, fontWeight: '800', letterSpacing: -0.6, color: colors.text },
   hint: { marginTop: 4, fontSize: 15, lineHeight: 22, color: colors.textMuted },
   field: { marginTop: 18 },
   footer: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 8, gap: 10 },

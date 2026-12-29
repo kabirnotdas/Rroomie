@@ -112,9 +112,9 @@ test('gender preferences must work both ways, and unstated gender is respected',
   assert.ok(!canBeShown(account('a'), account('b', { isActive: false })));
 });
 
-test('people only match if they share an area', () => {
+test('sharing an area is not needed for a score', () => {
   const inAreas = (...areas: string[]) => person({}, {}, areas);
-  assert.equal(compare(inAreas('HSR Layout'), inAreas('Whitefield')).kind, 'ruledOut');
+  assert.equal(compare(inAreas('HSR Layout'), inAreas('Whitefield')).kind, 'scored');
   assert.equal(compare(inAreas('HSR Layout'), inAreas('Whitefield', 'HSR Layout')).kind, 'scored');
   assert.equal(compare(inAreas('HSR Layout'), inAreas(anyArea)).kind, 'scored');
   assert.deepEqual(sharedAreas(inAreas(anyArea), inAreas('Hebbal')), ['Hebbal']);

@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { Details, Gender } from '../backend/api';
 import { colors } from '../theme/colors';
@@ -38,55 +37,49 @@ export function detailsProblem({ name, occupation, open_to }: Details): string {
 
 type DetailsFormProps = { value: Details; onChange: (value: Details) => void };
 
-export function DetailsForm({ value, onChange }: DetailsFormProps) {
+export function MoreFields({ value, onChange }: DetailsFormProps) {
+  const change = (part: Partial<Details>) => onChange({ ...value, ...part });
+  return (
+    <>
+      <Field
+        label="About you"
+        hint="Everyone who sees your profile can read this. Leave out your phone number and address."
+        placeholder="What’s a normal weekend like for you?"
+        value={value.bio}
+        onChangeText={(bio) => change({ bio })}
+        maxLength={500}
+        multiline
+      />
+      <Text style={styles.label}>What do you enjoy?</Text>
+      <Text style={styles.hint}>Pick up to {maxInterests}.</Text>
+      <View style={styles.chips}>
+        {interests.map((interest) => {
+          const chosen = value.interests.includes(interest);
+          const others = value.interests.filter((item) => item !== interest);
+          return (
+            <Chip
+              key={interest}
+              label={interest}
+              selected={chosen}
+              onPress={() => {
+                if (chosen) change({ interests: others });
+                else if (others.length < maxInterests) change({ interests: [...others, interest] });
+              }}
+            />
+          );
+        })}
+      </View>
+      <Field label="Where did you grow up?" value={value.hometown} onChangeText={(hometown) => change({ hometown })} maxLength={40} />
+    </>
+  );
+}
+
+export function GenderFields({ value, onChange }: DetailsFormProps) {
   const change = (part: Partial<Details>) => onChange({ ...value, ...part });
   // "Anyone" also includes people who chose not to give their gender.
-  const [more, setMore] = useState(Boolean(value.bio || value.hometown || value.interests.length));
   const anyone = value.open_to.includes('unstated');
   return (
     <>
-      <Field label="First name" value={value.name} onChangeText={(name) => change({ name })} maxLength={40} autoComplete="given-name" />
-      <Field label="What do you do?" placeholder="Software engineer, nurse, designer…" value={value.occupation} onChangeText={(occupation) => change({ occupation })} maxLength={60} />
-      <Pressable accessibilityRole="button" aria-expanded={more} onPress={() => setMore(!more)} style={styles.more}>
-        <View style={styles.moreWords}>
-          <Text style={styles.moreTitle}>Tell us more about yourself</Text>
-          <Text style={styles.hint}>Optional. It gives people something to talk about.</Text>
-        </View>
-        <Text style={styles.moreTitle}>{more ? '−' : '+'}</Text>
-      </Pressable>
-      {more ? (
-        <>
-          <Field
-            label="About you"
-            hint="Everyone who sees your profile can read this. Leave out your phone number and address."
-            placeholder="What’s a normal weekend like for you?"
-            value={value.bio}
-            onChangeText={(bio) => change({ bio })}
-            maxLength={500}
-            multiline
-          />
-          <Text style={styles.label}>What do you enjoy?</Text>
-          <Text style={styles.hint}>Pick up to {maxInterests}.</Text>
-          <View style={styles.chips}>
-            {interests.map((interest) => {
-              const chosen = value.interests.includes(interest);
-              const others = value.interests.filter((item) => item !== interest);
-              return (
-                <Chip
-                  key={interest}
-                  label={interest}
-                  selected={chosen}
-                  onPress={() => {
-                    if (chosen) change({ interests: others });
-                    else if (others.length < maxInterests) change({ interests: [...others, interest] });
-                  }}
-                />
-              );
-            })}
-          </View>
-          <Field label="Where did you grow up?" value={value.hometown} onChangeText={(hometown) => change({ hometown })} maxLength={40} />
-        </>
-      ) : null}
       <Text style={styles.label}>Your gender (optional)</Text>
       <Text style={styles.hint}>Not shown on your profile. If you add it, people looking only for that gender can find you.</Text>
       <View style={styles.chips}>
@@ -108,18 +101,20 @@ export function DetailsForm({ value, onChange }: DetailsFormProps) {
   );
 }
 
+// Everything on one page, for changing it later. Sign-up asks one thing at a time.
+export function DetailsForm({ value, onChange }: DetailsFormProps) {
+  const change = (part: Partial<Details>) => onChange({ ...value, ...part });
+  return (
+    <>
+      <Field label="First name" value={value.name} onChangeText={(name) => change({ name })} maxLength={40} autoComplete="given-name" />
+      <Field label="What do you do?" placeholder="Software engineer, nurse, designer…" value={value.occupation} onChangeText={(occupation) => change({ occupation })} maxLength={60} />
+      <MoreFields value={value} onChange={onChange} />
+      <GenderFields value={value} onChange={onChange} />
+    </>
+  );
+}
+
 const styles = StyleSheet.create({
-  more: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginTop: 22,
-    borderRadius: 16,
-    padding: 16,
-    backgroundColor: colors.soft,
-  },
-  moreWords: { flex: 1 },
-  moreTitle: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.text },
   label: { marginTop: 22, fontSize: 16, lineHeight: 22, fontWeight: '600', color: colors.text },
   hint: { fontSize: 14, lineHeight: 20, color: colors.textMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },

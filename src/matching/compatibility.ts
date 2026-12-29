@@ -104,9 +104,6 @@ export function compare(a: Profile, b: Profile): Result {
   const rent = rentOverlap(a, b);
   if (rent && rent.overlap < 0) reasons.add('Rent budgets don’t overlap');
   const bothChoseAreas = Boolean(a.picks.areas?.length && b.picks.areas?.length);
-  if (bothChoseAreas && sharedAreas(a, b).length === 0) {
-    reasons.add('You haven’t chosen any of the same areas');
-  }
   if (a.answers.situation === 0 && b.answers.situation === 0) {
     reasons.add('You both already have a flat to fill');
   }

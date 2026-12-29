@@ -100,22 +100,29 @@ test('a card shows a chosen few details and nothing private', async () => {
   assert.equal(card.score, 100);
   assert.deepEqual(Object.keys(card).sort(), [
     'age', 'answers', 'areas', 'bio', 'different', 'distance', 'hometown', 'id', 'interests', 'kind', 'languages',
-    'name', 'occupation', 'photos', 'photosChecked', 'score', 'similar',
+    'name', 'occupation', 'otherAreas', 'photos', 'photosChecked', 'score', 'similar',
   ]);
   for (const hidden of ['smokes', 'alcohol', 'kitchenFood', 'overnightGuests', 'friendsOver']) {
     assert.ok(!(hidden in card.answers), hidden);
   }
 });
 
-test('people only see others who share an area and fit each other’s deal-breakers', async () => {
+test('people from the same area come first, and deal-breakers still rule people out', async () => {
+  const me = await join('Meera', { home: home({}, ['Kengeri']) });
+  const near = await join('Near', { home: home({ bedtime: 3, wakeTime: 3 }, ['Kengeri', 'Hebbal']) });
   const far = await join('Far', { home: home({}, ['Yelahanka']) });
+  const cards = await call(me, 'discover');
+  assert.equal(cards[0].id, near.id); // a lower score, but the same area
+  const other = cards.find((card) => card.id === far.id) ?? (await sees(far, me));
+  assert.deepEqual(other.areas, []);
+  assert.equal(other.otherAreas.length, 1);
+  assert.deepEqual(cards[0].otherAreas, []); // Hebbal stays private
+
   const smoker = await join('Smoker', { home: home({ smokes: 2 }) });
   const strict = await join('Strict', { home: home({}, ['HSR Layout'], { smokingComfort: true }) });
-  assert.equal(await sees(asha, far), undefined);
   assert.equal(await sees(strict, smoker), undefined);
   assert.equal(await sees(smoker, strict), undefined);
-  assert.ok(await sees(strict, asha));
-  await assert.rejects(like(asha, far), /available/);
+  await assert.rejects(like(strict, smoker), /available/);
 });
 
 test('gender choices work both ways and stay private', async () => {
@@ -134,6 +141,8 @@ test('a like stays secret until it is mutual, then both can chat', async () => {
   assert.equal((await call(ravi, 'my_matches')).length, 0);
   assert.ok(!JSON.stringify(await sees(ravi, asha)).includes('liked'));
   assert.equal(await sees(asha, ravi), undefined); // already answered
+  assert.deepEqual((await call(asha, 'my_likes')).map((card) => card.id), [ravi.id]);
+  assert.deepEqual(await call(ravi, 'my_likes'), []);
 
   const match = await like(ravi, asha);
   assert.ok(match);
@@ -189,6 +198,9 @@ test('paused and deleted people disappear', async () => {
 test('reports are saved, checked and invisible to users', async () => {
   await call(mia, 'report_person', { target: asha.id, reason: 'scam', details: 'Asked for a deposit' });
   await assert.rejects(call(mia, 'report_person', { target: asha.id, reason: 'nonsense', details: '' }));
+  for (const [fn, args] of [['next_report'], ['suspended_people'], ['decide_report', { report: 1, suspend: true }], ['restore_person', { target: asha.id }]]) {
+    await assert.rejects(call(mia, fn, args), /team/);
+  }
   await assert.rejects(call(mia, 'report_person', { target: randomUUID(), reason: 'scam', details: '' }), /available/);
 });
 
@@ -212,7 +224,7 @@ test('a profile needs at least 2 photos that the person uploaded', async () => {
 });
 
 test('photos open only for people who could meet, and stop after a block', async () => {
-  const [a, b, far] = await Promise.all([join('Ann'), join('Bob'), join('Far', { home: home({}, ['Yelahanka']) })]);
+  const [a, b, far] = await Promise.all([join('Ann'), join('Bob'), join('Far', { home: home({ rentMin: 8, rentMax: 8 }) })]);
   assert.ok(await canOpen(a, 'photos', b.photos[0]));
   assert.ok(!(await canOpen(far, 'photos', b.photos[0])));
   assert.ok(!(await canOpen({ db: client() }, 'photos', b.photos[0])));

@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform } from 'react-native';
 
 import { messageOf, updateProfile } from '../backend/api';
 import type { MyProfile } from '../backend/api';
 import { useSession } from '../state/SessionContext';
-import { colors } from '../theme/colors';
-import { Button } from './Button';
 import { Problem } from './Field';
+import { Row, SwitchRow } from './Rows';
 
 // Moves a place to the nearest point of a grid about 2 km wide, so the exact spot never leaves the device.
 const roughly = (degrees: number) => Number((Math.round(degrees / 0.02) * 0.02).toFixed(2));
@@ -50,32 +49,21 @@ export function Location({ profile }: { profile: MyProfile }) {
   };
 
   return (
-    <View style={styles.box}>
-      <Text style={styles.text}>
-        {isOn
-          ? 'On. You and others who share their location see roughly how far apart you are. Update it if you move.'
-          : 'See roughly how far away people are, like “About 7 km away”. They see the same about you. We never save your exact spot.'}
-      </Text>
-      <Problem>{problem}</Problem>
-      <Button
-        label={busy ? 'Finding you…' : isOn ? 'Update my location' : 'Show distance'}
-        variant="secondary"
-        onPress={() => change(askForLocation)}
-        disabled={busy}
+    <>
+      <SwitchRow
+        label="Show distance"
+        note={
+          busy
+            ? 'Finding you…'
+            : isOn
+              ? 'You and others who turn this on see roughly how far apart you are'
+              : 'See “About 7 km away”. They see the same. We never save your exact spot'
+        }
+        on={isOn}
+        onChange={(on) => !busy && change(on ? askForLocation : async () => ({ near_lat: null, near_lng: null }))}
       />
-      {isOn ? (
-        <Button
-          label="Turn off and delete my location"
-          variant="secondary"
-          onPress={() => change(async () => ({ near_lat: null, near_lng: null }))}
-          disabled={busy}
-        />
-      ) : null}
-    </View>
+      {isOn ? <Row label="Update my location" note="Do this if you’ve moved" onPress={() => change(askForLocation)} /> : null}
+      <Problem>{problem}</Problem>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  box: { marginTop: 8, gap: 10 },
-  text: { fontSize: 16, lineHeight: 23, color: colors.text },
-});

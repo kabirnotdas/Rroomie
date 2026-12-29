@@ -1,120 +1,146 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import type { Person } from '../backend/api';
-import { House } from '../home/House';
 import { questions } from '../matching/questionnaire.ts';
-import type { Profile as Home, QuestionId } from '../matching/questionnaire.ts';
+import type { QuestionId } from '../matching/questionnaire.ts';
 import { PhotoViewer } from '../photos/PhotoViewer';
 import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
-
-// Someone's house, drawn from only the answers they share publicly.
-export const homeOf = ({ answers, areas, languages }: Person): Home => ({
-  answers,
-  dealBreakers: {},
-  picks: { areas, languages },
-});
+import { Icon } from './Icon';
 
 export const topicOf = (id: QuestionId) => (id === 'rentMax' ? 'Monthly rent' : questions[id].topic);
+const distanceText = (km: number) => (km < 3 ? 'Less than 3 km away' : `About ${km} km away`);
 
-export function Tags({ title, items }: { title: string; items: string[] }) {
-  if (items.length === 0) return null;
+function Section({ title, children }: { title: string; children: string }) {
   return (
-    <View style={styles.group}>
+    <View style={styles.section}>
       <Text style={styles.heading} accessibilityRole="header">
         {title}
       </Text>
-      <View style={styles.tags}>
-        {items.map((item) => (
-          <Text key={item} style={styles.tag}>
-            {item}
-          </Text>
-        ))}
-      </View>
+      <Text style={styles.text}>{children}</Text>
     </View>
   );
 }
 
-const distanceText = (km: number) => (km < 3 ? 'Less than 3 km away' : `About ${km} km away`);
+const list = (ids: QuestionId[] = []) => ids.map(topicOf).join(', ');
 
+// Someone's profile: a tall photo with their name on it, and the details below.
 export function PersonCard({ person, photoHeight }: { person: Person; photoHeight: number }) {
+  const { name, answers, areas, otherAreas } = person;
   const answer = (id: QuestionId) => {
-    const value = person.answers[id];
-    return value === undefined ? undefined : questions[id].options[value];
+    const value = answers[id];
+    return value === undefined ? null : questions[id].options[value];
   };
-  const facts = [
-    ['Has a flat, needs a flatmate', 'Has a flat or will look together', 'Wants to find a flat together'][person.answers.situation ?? 1],
-    `${answer('rentMin')} to ${answer('rentMax')} a month`,
-    `Moving: ${answer('moveIn')?.toLowerCase()}`,
-    `Lights out: ${answer('bedtime')?.replace(/^Before|^After/, (word) => word.toLowerCase())}`,
-    `Works: ${answer('workMode')?.toLowerCase()}`,
+  const place = areas.length > 0 ? `Also wants ${areas.slice(0, 2).join(' or ')}` : `Wants ${otherAreas.slice(0, 2).join(' or ')}`;
+  const facts: [label: string, value: string | null][] = [
+    ['Flat', ['Has one, needs a flatmate', 'Has one, or will look together', 'Wants to look together'][answers.situation ?? 1]],
+    ['Rent', `${answer('rentMin')} to ${answer('rentMax')} a month`],
+    ['Moving', answer('moveIn')],
+    ['Goes to bed', answer('bedtime')],
+    ['Wakes up', answer('wakeTime')],
+    ['Works from', answer('workMode')],
+    ['Own room', answer('roomTidiness')],
+    ['Cooks', answer('cooking')],
+    ['Parties at home', answer('parties')],
+    ['Languages you share', person.languages.join(', ') || null],
   ];
   return (
     <View style={styles.card}>
       <View>
-        <PhotoViewer files={person.photos} name={person.name} height={photoHeight} />
-        {person.score === undefined ? null : (
-          <View style={styles.badge}>
-            <Text style={styles.score}>{person.score}%</Text>
-            <Text style={styles.scoreNote}>match</Text>
+        <PhotoViewer files={person.photos} name={name} height={photoHeight} />
+        <View style={[styles.shade, shadeImage]} pointerEvents="none">
+          <View style={styles.tags}>
+            {person.score === undefined ? null : <Text style={[styles.tag, styles.match]}>{person.score}% match</Text>}
+            {areas.length === 0 ? <Text style={styles.tag}>Different area</Text> : null}
           </View>
-        )}
+          <Text style={styles.name} accessibilityRole="header">
+            {name}, {person.age}
+          </Text>
+          <Text style={styles.onPhoto}>{person.occupation}</Text>
+          <Text style={styles.onPhoto}>{place}</Text>
+        </View>
       </View>
       <View style={styles.words}>
-        <Text style={styles.name} accessibilityRole="header">
-          {person.name}, {person.age}
-        </Text>
-        <Text style={styles.job}>{person.occupation}</Text>
-        {person.hometown ? <Text style={styles.job}>From {person.hometown}</Text> : null}
-        {person.distance === null ? null : <Text style={styles.job}>{distanceText(person.distance)}</Text>}
+        {person.score === undefined ? null : (
+          <View style={styles.scoreRow}>
+            <Text style={styles.score}>{person.score}%</Text>
+            <Text style={styles.scoreNote}>of how you both live lines up. It’s an estimate, not a promise.</Text>
+          </View>
+        )}
         {person.photosChecked ? (
-          <Text style={styles.checked}>✓ Photos checked. A live selfie matched them. This isn’t an ID check.</Text>
+          <View style={styles.checked}>
+            <Icon name="tick" size={18} color={colors.text} />
+            <Text style={styles.checkedText}>Photos checked with a live selfie. This isn’t an ID check.</Text>
+          </View>
         ) : null}
         {person.bio ? <Text style={styles.bio}>{person.bio}</Text> : null}
-        <Tags title="Enjoys" items={person.interests} />
-        <View style={styles.group}>
+        {person.different?.length ? <Section title="Talk about this first">{list(person.different)}</Section> : null}
+        {person.similar?.length ? <Section title="You’re alike on">{list(person.similar)}</Section> : null}
+        <View style={styles.section}>
           <Text style={styles.heading} accessibilityRole="header">
-            How {person.name} lives
+            How {name} lives
           </Text>
-          <View style={styles.sky}>
-            <House profile={homeOf(person)} />
-          </View>
+          {facts.map(([label, value]) =>
+            value ? (
+              <View key={label} style={styles.fact}>
+                <Text style={styles.factLabel}>{label}</Text>
+                <Text style={styles.factValue}>{value}</Text>
+              </View>
+            ) : null,
+          )}
         </View>
-        <Tags title="Looking for" items={facts} />
-        <Tags title="Areas you both like" items={person.areas} />
-        <Tags title="Where you’re alike" items={(person.similar ?? []).map(topicOf)} />
-        <Tags title="Worth talking about" items={(person.different ?? []).map(topicOf)} />
-        <Tags title="Languages you both speak" items={person.languages} />
-        <Text style={styles.caveat}>The match is an estimate from both your answers, not a guarantee.</Text>
+        {person.interests.length > 0 ? <Section title="Enjoys">{person.interests.join(', ')}</Section> : null}
+        {areas.length > 0 ? <Section title="Areas you both picked">{areas.join(', ')}</Section> : null}
+        {areas.length === 0 ? <Section title="Wants to live in">{otherAreas.join(', ')}</Section> : null}
+        {person.hometown ? <Section title="Grew up in">{person.hometown}</Section> : null}
+        {person.distance === null ? null : <Section title="Right now">{distanceText(person.distance)}</Section>}
       </View>
     </View>
   );
 }
 
+// The browser and the phone app use different names for the same setting.
+const fade = 'linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.78))';
+const shadeImage = Platform.OS === 'web' ? ({ backgroundImage: fade } as object) : { experimental_backgroundImage: fade };
+
+const onPhoto = { color: '#FFFFFF' }; // photos are dark at the bottom in both modes
 const styles = StyleSheet.create({
-  card: { borderRadius: 20, overflow: 'hidden', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.outline },
-  sky: { height: 220, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.scene, paddingTop: 12 },
-  checked: { marginTop: 6, fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.primary },
-  badge: {
+  card: { backgroundColor: colors.background },
+  shade: {
     position: 'absolute',
-    top: 14,
-    right: 14,
-    alignItems: 'center',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingTop: 6,
-    paddingBottom: 4,
-    backgroundColor: colors.primary,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 20,
+    paddingTop: 90,
+    paddingBottom: 28,
   },
-  score: { fontFamily: display, fontSize: 22, lineHeight: 26, fontWeight: '700', color: colors.onPrimary },
-  scoreNote: { fontSize: 13, lineHeight: 16, color: colors.onPrimary },
-  words: { padding: 20 },
-  name: { fontFamily: display, fontSize: 26, lineHeight: 33, fontWeight: '700', color: colors.text },
-  job: { fontSize: 17, lineHeight: 24, color: colors.textMuted },
-  bio: { marginTop: 10, fontSize: 17, lineHeight: 25, color: colors.text },
-  group: { marginTop: 20, gap: 8 },
-  heading: { fontFamily: display, fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.text },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tag: { backgroundColor: colors.soft, borderRadius: 16, overflow: 'hidden', paddingHorizontal: 13, paddingVertical: 6, fontSize: 15, lineHeight: 21, color: colors.text },
-  caveat: { marginTop: 20, fontSize: 14, lineHeight: 20, color: colors.textMuted },
+  tags: { flexDirection: 'row', gap: 8, marginBottom: 8 },
+  match: { backgroundColor: colors.accent },
+  tag: {
+    borderRadius: 6,
+    overflow: 'hidden',
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '700',
+    color: '#151515',
+    backgroundColor: '#FFFFFF',
+  },
+  name: { ...onPhoto, fontFamily: display, fontSize: 36, lineHeight: 40, fontWeight: '800', letterSpacing: -0.8 },
+  onPhoto: { ...onPhoto, fontSize: 17, lineHeight: 24, fontWeight: '500' },
+  words: { padding: 20, paddingBottom: 8 },
+  scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  score: { fontFamily: display, fontSize: 44, lineHeight: 48, fontWeight: '800', letterSpacing: -1.5, color: colors.text },
+  scoreNote: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.textMuted },
+  checked: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
+  checkedText: { flex: 1, fontSize: 15, lineHeight: 21, fontWeight: '600', color: colors.text },
+  bio: { marginTop: 22, fontFamily: display, fontSize: 21, lineHeight: 30, fontWeight: '500', color: colors.text },
+  section: { marginTop: 28 },
+  heading: { marginBottom: 4, fontFamily: display, fontSize: 18, lineHeight: 25, fontWeight: '700', color: colors.text },
+  text: { fontSize: 17, lineHeight: 26, color: colors.text },
+  fact: { flexDirection: 'row', gap: 16, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.soft },
+  factLabel: { width: 132, fontSize: 16, lineHeight: 23, color: colors.textMuted },
+  factValue: { flex: 1, fontSize: 16, lineHeight: 23, fontWeight: '500', color: colors.text },
 });

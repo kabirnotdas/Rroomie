@@ -9,7 +9,7 @@ import { steps, isPick } from '../../src/matching/questionnaire.ts';
 
 const sql = (query) => execFileSync('psql', ['-qAt', '-v', 'ON_ERROR_STOP=1', '-c', query]).toString().trim();
 assert.match(process.env.PGHOST ?? '', /^(localhost|127\.0\.0\.1)$/, 'Only run this against a local database');
-sql("update private.alert_days set sent = 0; delete from auth.users where email like '%@alerts.test'; delete from private.outbox");
+sql("update private.alert_days set sent = 0; delete from auth.users where email like '%@alerts.test'; delete from private.outbox; delete from public.reports");
 
 const home = JSON.stringify({
   answers: Object.fromEntries(steps.filter((s) => !isPick(s)).map((s) => [s.id, s.id === 'situation' ? 1 : 0])),
@@ -75,4 +75,25 @@ test('the wrong key is refused, and the daily limit holds', () => {
   assert.deepEqual(due(), []);
   sql('update private.alert_days set sent = 299');
   assert.deepEqual(due(), [['cat', 'match', 'x']]);
+});
+
+test('the team can suspend a reported person and restore them', () => {
+  const [eve, fay, boss] = [person('eve'), person('fay'), person('boss')];
+  sql(`insert into private.admins values ('${boss}')`);
+  as(eve, `select swipe('${fay}', true)`);
+  const match = as(fay, `select swipe('${eve}', true)`);
+  as(fay, `select send_message('${match}', 'send me a deposit')`);
+  as(eve, `select report_person('${fay}', 'scam', 'asked for money')`);
+  as(eve, `select block_person('${fay}')`);
+  const report = JSON.parse(as(boss, 'select next_report()'));
+  assert.deepEqual([report.name, report.by, report.reason, report.total], ['fay', 'eve', 'scam', 1]);
+  assert.deepEqual(report.messages, [{ mine: true, body: 'send me a deposit' }]);
+  assert.throws(() => as(eve, `select decide_report(${report.id}, true)`), /team/);
+  as(boss, `select decide_report(${report.id}, true)`);
+  assert.throws(() => as(fay, 'select discover()'), /paused by the Roomie team/);
+  assert.ok(!as(boss, 'select coalesce(jsonb_agg(d), $$[]$$) from discover() d').includes(fay));
+  assert.equal(JSON.parse(as(boss, 'select suspended_people()')).id, fay);
+  as(boss, `select restore_person('${fay}')`);
+  as(fay, 'select count(*) from discover()');
+  assert.throws(() => as(boss, `select decide_report(${report.id}, false)`), /already closed/);
 });
