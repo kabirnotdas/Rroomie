@@ -25,6 +25,7 @@ await build({
     'process.env.NODE_ENV': '"production"',
     'process.env.EXPO_PUBLIC_SUPABASE_URL': JSON.stringify(process.env.EXPO_PUBLIC_SUPABASE_URL ?? ''),
     'process.env.EXPO_PUBLIC_SUPABASE_KEY': JSON.stringify(process.env.EXPO_PUBLIC_SUPABASE_KEY ?? ''),
+    'process.env.EXPO_PUBLIC_CAN_EMAIL': JSON.stringify(process.env.EXPO_PUBLIC_CAN_EMAIL ?? ''),
     __DEV__: 'false', global: 'window',
   },
 });

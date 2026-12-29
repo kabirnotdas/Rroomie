@@ -2,11 +2,14 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
+import { canEmail } from '../backend/config';
 import { deleteAccount, getBlocked, getCheckStatus, logOut, messageOf, unblock, updateProfile } from '../backend/api';
 import type { CheckStatus, Details, MyProfile } from '../backend/api';
 import { Button } from '../components/Button';
+import { Chip } from '../components/Choices';
 import { DetailsForm, detailsProblem } from '../components/DetailsForm';
 import { Problem } from '../components/Field';
+import { Location } from '../components/Location';
 import { MembersOnly } from '../components/MembersOnly';
 import { Page } from '../components/Page';
 import { Tabs } from '../components/Tabs';
@@ -70,7 +73,7 @@ function Me({ profile }: { profile: MyProfile }) {
     );
   }
 
-  const { name, occupation, bio, gender, open_to } = profile;
+  const { name, occupation, bio, interests, hometown, gender, open_to } = profile;
   return (
     <Page
       picture={
@@ -103,7 +106,7 @@ function Me({ profile }: { profile: MyProfile }) {
         <Button label="Change my photos" variant="secondary" onPress={() => router.push('/photos')} />
         <Button label="Change my home" variant="secondary" onPress={() => router.push('/quiz/you/1')} />
         <Button label="Change my areas" variant="secondary" onPress={() => router.push('/quiz/you/2')} />
-        <Button label="Edit my details" variant="secondary" onPress={() => setDraft({ name, occupation, bio, gender, open_to })} />
+        <Button label="Edit my details" variant="secondary" onPress={() => setDraft({ name, occupation, bio, interests, hometown, gender, open_to })} />
         <Button
           label={profile.is_active ? 'Pause my profile' : 'Start looking again'}
           variant="secondary"
@@ -112,6 +115,31 @@ function Me({ profile }: { profile: MyProfile }) {
         <Button label="What others can see" variant="secondary" onPress={() => router.push('/privacy')} />
         <Button label="Log out" variant="secondary" onPress={() => run(logOut)} />
       </View>
+      <Text style={styles.heading} accessibilityRole="header">
+        Distance
+      </Text>
+      <Location profile={profile} />
+      {canEmail ? (
+        <>
+          <Text style={styles.heading} accessibilityRole="header">
+            Email alerts
+          </Text>
+          <Text style={styles.text}>
+            We can email you about new people who fit, matches and unread messages. Login codes always arrive.
+          </Text>
+          <View style={styles.chips} role="radiogroup" aria-label="Email alerts">
+            {[true, false].map((on) => (
+              <Chip
+                key={String(on)}
+                label={on ? 'On' : 'Off'}
+                role="radio"
+                selected={profile.email_alerts === on}
+                onPress={() => run(async () => { await updateProfile(profile.id, { email_alerts: on }); await refresh(); })}
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
       {Platform.OS === 'web' ? (
         <>
           <Text style={styles.heading} accessibilityRole="header">
@@ -162,6 +190,7 @@ const styles = StyleSheet.create({
   checked: { marginTop: 8, fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.primary },
   text: { marginTop: 8, fontSize: 16, lineHeight: 23, color: colors.text },
   heading: { fontFamily: display, marginTop: 34, fontSize: 18, lineHeight: 25, fontWeight: '600', color: colors.text },
+  chips: { flexDirection: 'row', gap: 8, marginTop: 10 },
   actions: { marginTop: 18, gap: 10 },
   blocked: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
   blockedName: { flex: 1, marginTop: 0 },

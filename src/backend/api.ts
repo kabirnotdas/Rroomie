@@ -11,10 +11,21 @@ export type Details = {
   name: string;
   occupation: string;
   bio: string;
+  interests: string[];
+  hometown: string;
   gender: Gender | null;
   open_to: (Gender | 'unstated')[];
 };
-export type MyProfile = Details & { photos: string[]; id: string; birth_date: string; home: Home; is_active: boolean };
+export type MyProfile = Details & {
+  photos: string[];
+  near_lat: number | null; // rounded to about 2 km
+  near_lng: number | null;
+  email_alerts: boolean;
+  id: string;
+  birth_date: string;
+  home: Home;
+  is_active: boolean;
+};
 
 // What we may know about someone else. The database decides what is in here.
 export type Person = {
@@ -23,6 +34,9 @@ export type Person = {
   age: number;
   occupation: string;
   bio: string;
+  interests: string[];
+  hometown: string;
+  distance: number | null; // whole km, only if you both share a rough location
   photos: string[]; // file names: photoUrls turns them into links
   photosChecked: boolean;
   areas: string[];
@@ -43,6 +57,10 @@ function explain(error: { message: string; code?: string }): Error {
   if (/fetch|network|load failed/i.test(message)) {
     return new Error('We can’t reach Roomie. Check your internet and try again.');
   }
+  if (/token.*(expired|invalid)/i.test(message)) {
+    return new Error('That code isn’t right, or it’s too old. Check it, or ask for a new one.');
+  }
+  if (/security purposes|rate limit/i.test(message)) return new Error('Please wait a minute before asking for another code.');
   if (/invalid login/i.test(message)) return new Error('That email and password don’t match.');
   if (/already registered/i.test(message)) return new Error('This email already has an account. Log in instead.');
   // P0001 marks messages we wrote ourselves in the database.
@@ -68,6 +86,15 @@ export async function signUp(email: string, password: string) {
 }
 export async function logIn(email: string, password: string) {
   const { error } = await db().auth.signInWithPassword({ email, password });
+  if (error) throw explain(error);
+}
+// Emails a code. It works for new and existing people.
+export async function sendCode(email: string) {
+  const { error } = await db().auth.signInWithOtp({ email });
+  if (error) throw explain(error);
+}
+export async function checkCode(email: string, token: string) {
+  const { error } = await db().auth.verifyOtp({ email, token, type: 'email' });
   if (error) throw explain(error);
 }
 export async function logOut() {
@@ -117,7 +144,7 @@ export async function tidyFiles(bucket: Bucket, id: string, keep: string[] = [])
 export async function getMyProfile(): Promise<MyProfile | null> {
   const { data, error } = await db()
     .from('profiles')
-    .select('id, name, birth_date, occupation, bio, gender, open_to, home, is_active, photos')
+    .select('id, name, birth_date, occupation, bio, gender, open_to, home, is_active, photos, interests, hometown, near_lat, near_lng, email_alerts')
     .maybeSingle();
   if (error) throw explain(error);
   return data;
@@ -126,7 +153,7 @@ export async function createProfile(profile: Details & { birth_date: string; hom
   const { error } = await db().from('profiles').insert(profile);
   if (error) throw explain(error);
 }
-export async function updateProfile(id: string, changes: Partial<Details & { home: Home; is_active: boolean; photos: string[] }>) {
+export async function updateProfile(id: string, changes: Partial<Omit<MyProfile, 'id' | 'birth_date'>>) {
   const { error } = await db().from('profiles').update(changes).eq('id', id);
   if (error) throw explain(error);
 }

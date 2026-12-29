@@ -183,6 +183,11 @@ function Discover({ profile }: { profile: MyProfile }) {
         >
           <PersonCard person={person} photoHeight={Math.min(420, height * 0.48)} />
         </Animated.View>
+        {profile.near_lat === null ? (
+          <Text style={styles.link} accessibilityRole="link" onPress={() => router.push('/me')}>
+            See how far away people are (in My profile)
+          </Text>
+        ) : null}
         <Safety key={person.id} id={person.id} name={person.name} onGone={showNext} />
       </ScrollView>
       <View style={styles.footer}>
@@ -205,6 +210,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   scroll: { flex: 1 },
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 14, paddingBottom: 20 },
+  link: { marginTop: 16, paddingVertical: 10, textAlign: 'center', fontSize: 15, lineHeight: 22, fontWeight: '600', color: colors.primary, textDecorationLine: 'underline' },
   footer: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, paddingVertical: 10, gap: 8 },
   actions: { flexDirection: 'row', gap: 12 },
   action: { flex: 1 },

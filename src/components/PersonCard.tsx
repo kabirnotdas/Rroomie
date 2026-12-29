@@ -35,6 +35,8 @@ export function Tags({ title, items }: { title: string; items: string[] }) {
   );
 }
 
+const distanceText = (km: number) => (km < 3 ? 'Less than 3 km away' : `About ${km} km away`);
+
 export function PersonCard({ person, photoHeight }: { person: Person; photoHeight: number }) {
   const answer = (id: QuestionId) => {
     const value = person.answers[id];
@@ -63,10 +65,13 @@ export function PersonCard({ person, photoHeight }: { person: Person; photoHeigh
           {person.name}, {person.age}
         </Text>
         <Text style={styles.job}>{person.occupation}</Text>
+        {person.hometown ? <Text style={styles.job}>From {person.hometown}</Text> : null}
+        {person.distance === null ? null : <Text style={styles.job}>{distanceText(person.distance)}</Text>}
         {person.photosChecked ? (
           <Text style={styles.checked}>✓ Photos checked. A live selfie matched them. This isn’t an ID check.</Text>
         ) : null}
         {person.bio ? <Text style={styles.bio}>{person.bio}</Text> : null}
+        <Tags title="Enjoys" items={person.interests} />
         <View style={styles.group}>
           <Text style={styles.heading} accessibilityRole="header">
             How {person.name} lives

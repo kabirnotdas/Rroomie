@@ -9,7 +9,7 @@ import { display } from '../theme/fonts';
 const parts = [
   {
     title: 'People who could match you see',
-    text: 'Your photos, first name, age, job, the line about you, areas you both chose, languages you both speak, and how well you match. They also see your rent range, move-in time, length of stay, sleep times, work style, tidiness, cooking, parties, pets, and how social you are.',
+    text: 'Your photos, first name, age, job, anything you add about yourself, areas you both chose, languages you both speak, and how well you match. They also see your rent range, move-in time, length of stay, sleep times, work style, tidiness, cooking, parties, pets, and how social you are.',
   },
   {
     title: 'Topics, not answers',
@@ -28,12 +28,16 @@ const parts = [
     text: 'Your photos are private files. Only people who could match you, your matches and the Roomie team can open them, but anyone who sees a photo could take a screenshot. The selfie check is optional. A person on the Roomie team compares your selfie with your photos, then deletes the selfie. No face-recognition software is used.',
   },
   {
+    title: 'Your location',
+    text: 'Sharing it is optional, and Roomie only reads it when you tap the button. Your browser moves it to the nearest point of a 2 km grid before sending it, so we never receive your exact spot. Others see a rounded distance, and only if they share theirs. Someone determined could still work out your rough neighbourhood.',
+  },
+  {
     title: 'What Roomie keeps',
-    text: 'Your account, photos, answers, likes and messages, so the app can work. The person who runs Roomie can look at them to handle reports and fix problems. Roomie doesn’t sell your data, show ads or track your location.',
+    text: 'Your account, photos, answers, likes and messages, so the app can work. The person who runs Roomie can look at them to handle reports and fix problems. Roomie doesn’t sell your data, show ads or follow where you go.',
   },
   {
     title: 'You’re in control',
-    text: 'Pause your profile, change any answer, or delete your account in My profile. Deleting removes your profile, photos, likes and messages. Reports that others made stay, with your name, so we can keep people safe.',
+    text: 'Pause your profile, change any answer, turn off your location or emails, or delete your account in My profile. Deleting removes your profile, photos, likes and messages. Reports that others made stay, with your name, so we can keep people safe.',
   },
   {
     title: 'We don’t check identities',

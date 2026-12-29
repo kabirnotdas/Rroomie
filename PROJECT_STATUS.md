@@ -26,10 +26,17 @@
 - Fill one or two areas first. An empty Discover page is the biggest risk to the product.
 
 ## Next
-- Email service: password reset, and an email when someone new fits or likes you back
 - Paid pass, only once people regularly match. Idea: one-time 30 days, about ₹199. Matching, chat and safety stay free.
 
+## Switching on email (built and tested locally, waiting for Roomie's Gmail account)
+1. Supabase > Authentication > SMTP: smtp.gmail.com, port 465, Roomie's Gmail address and app password
+2. Email templates "Magic link" and "Confirm sign up": show `{{ .Token }}`
+3. Secrets GMAIL_ADDRESS and GMAIL_APP_PASSWORD for the `alerts` function, then a schedule that calls it with the key in `private.alert_key`
+4. Set `canEmail` to true in `src/backend/config.ts`. Then remove the password screens and turn "Confirm email" back on.
+
 ## Decisions
+- Distance is optional, mutual and rounded: places are moved to a 2 km grid before they are saved. Exact distances would let a stranger work out where someone lives. This replaces the blueprint's "no GPS" rule (founder's request, December 2026).
+- People log in with a code from their email instead of a password, once email works.
 - Everyone needs at least 2 photos of themselves; profiles without them stay hidden (founder's choice, December 2026).
 - "Photos checked" means a person on the team compared a live selfie, in a random pose, with the photos. It is optional, isn't an ID check, and uses no face-recognition software. The selfie is deleted after the decision.
 - To let someone check selfies, add their user id to `private.admins` in Supabase. They then see "Check selfies" in My profile.

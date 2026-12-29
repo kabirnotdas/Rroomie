@@ -11,6 +11,8 @@ With two people on two phones, once the real app is on:
 - [ ] Invite people opens the phone's share menu
 - [ ] Signing up without 2 photos is refused; photos from the phone's gallery and camera both upload
 - [ ] The selfie check opens the front camera, and an approved selfie shows "Photos checked"
+- [ ] Show distance asks for permission, and a second phone sees "About … km away"
+- [ ] "Tell us more about yourself" can be skipped
 
 Database: `tests/backend/` runs against a local copy only, never the real project.
 

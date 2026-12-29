@@ -2,8 +2,10 @@ import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { createProfile, messageOf, signUp } from '../backend/api';
+import { createProfile, messageOf, sendCode, signUp } from '../backend/api';
+import { canEmail } from '../backend/config';
 import { Button } from '../components/Button';
+import { CodePage } from '../components/CodePage';
 import { DetailsForm, detailsProblem, emptyDetails } from '../components/DetailsForm';
 import { Field, Problem } from '../components/Field';
 import { Page } from '../components/Page';
@@ -41,6 +43,7 @@ export default function SignupScreen() {
   const [birthday, setBirthday] = useState('');
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [details, setDetails] = useState(emptyDetails);
+  const [codeSent, setCodeSent] = useState(false);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -65,24 +68,39 @@ export default function SignupScreen() {
       (!birth_date && 'Write your date of birth as day/month/year, like 2/4/1998.') ||
       (!isAdult(birth_date!) && 'You need to be 18 or older to use Roomie.') ||
       (needsAccount && !/^\S+@\S+\.\S+$/.test(email.trim()) && 'Check your email address.') ||
-      (needsAccount && password.length < 8 && 'Use at least 8 characters for your password.') ||
+      (needsAccount && !canEmail && password.length < 8 && 'Use at least 8 characters for your password.') ||
       '';
     setProblem(wrong);
     if (wrong) return;
     setBusy(true);
     try {
+      if (needsAccount && canEmail) {
+        await sendCode(email.trim());
+        setCodeSent(true);
+        return setBusy(false);
+      }
       if (needsAccount) await signUp(email.trim(), password);
-      const uploaded = await uploadPhotos(photos, setPhotos);
-      await createProfile({ ...details, birth_date: birth_date!, home, photos: uploaded });
-      await refresh();
+      await save();
     } catch (error) {
-      // If only the profile failed, the account exists: don't ask for a password again.
-      const message = messageOf(error);
-      await refresh();
-      setProblem(message);
+      setProblem(messageOf(error));
+      await refresh(); // if only the profile failed, the account exists and isn't asked for again
     }
     setBusy(false);
   };
+  const save = async () => {
+    const uploaded = await uploadPhotos(photos, setPhotos);
+    await createProfile({ ...details, birth_date: readDate(birthday)!, home, photos: uploaded });
+    await refresh();
+  };
+  const afterCode = async () => {
+    setCodeSent(false);
+    if (await refresh()) return; // this email already has a profile, so just log in
+    setBusy(true);
+    await save().catch((error) => setProblem(messageOf(error)));
+    setBusy(false);
+  };
+
+  if (codeSent) return <CodePage email={email.trim()} onDone={afterCode} onBack={() => setCodeSent(false)} />;
 
   return (
     <Page
@@ -105,8 +123,8 @@ export default function SignupScreen() {
       <Field label="Date of birth" hint="Roomie is for adults. People see your age, not your birthday." placeholder="Day/month/year" value={birthday} onChangeText={setBirthday} maxLength={10} inputMode="text" autoComplete="birthdate-full" />
       {needsAccount ? (
         <>
-          <Field label="Email" hint="Only for logging in. Nobody else sees it." value={email} onChangeText={setEmail} inputMode="email" autoCapitalize="none" autoComplete="email" />
-          <Field label="Password" hint="At least 8 characters." value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="new-password" onSubmitEditing={submit} />
+          <Field label="Email" hint={canEmail ? 'We’ll send a code here to log you in, and alerts you can turn off. Nobody else sees it.' : 'Only for logging in. Nobody else sees it.'} value={email} onChangeText={setEmail} inputMode="email" autoCapitalize="none" autoComplete="email" />
+          {canEmail ? null : <Field label="Password" hint="At least 8 characters." value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoComplete="new-password" onSubmitEditing={submit} />}
         </>
       ) : null}
       <Text style={styles.note}>

@@ -99,8 +99,8 @@ test('a card shows a chosen few details and nothing private', async () => {
   const card = await sees(asha, ravi);
   assert.equal(card.score, 100);
   assert.deepEqual(Object.keys(card).sort(), [
-    'age', 'answers', 'areas', 'bio', 'different', 'id', 'kind', 'languages', 'name', 'occupation',
-    'photos', 'photosChecked', 'score', 'similar',
+    'age', 'answers', 'areas', 'bio', 'different', 'distance', 'hometown', 'id', 'interests', 'kind', 'languages',
+    'name', 'occupation', 'photos', 'photosChecked', 'score', 'similar',
   ]);
   for (const hidden of ['smokes', 'alcohol', 'kitchenFood', 'overnightGuests', 'friendsOver']) {
     assert.ok(!(hidden in card.answers), hidden);
@@ -245,4 +245,36 @@ test('only the team can approve a selfie, and new photos cancel the check', asyn
   assert.equal((await a.db.from('profiles').update({ photos: [...a.photos, extra] }).eq('id', a.id)).error, null);
   assert.equal((await call(a, 'photo_check_status')).status, 'none');
   assert.equal((await sees(b, a)).photosChecked, false);
+});
+
+test('distance is rounded, needs both people, and never reveals the place', async () => {
+  const [a, b] = await Promise.all([join('Ann'), join('Bob')]);
+  const place = (who, near_lat, near_lng) => who.db.from('profiles').update({ near_lat, near_lng }).eq('id', who.id);
+  assert.equal((await place(a, 12.911634, 77.638871)).error, null); // HSR Layout
+  const { data } = await a.db.from('profiles').select('near_lat, near_lng').single();
+  assert.deepEqual([data.near_lat, data.near_lng], [12.92, 77.64]); // the exact place wasn't kept
+  assert.equal((await sees(a, b)).distance, null);
+  assert.equal((await sees(b, a)).distance, null);
+  await place(b, 12.9698, 77.7499); // Whitefield
+  const card = await sees(a, b);
+  assert.equal(card.distance, 12);
+  assert.ok(!/near_|12\.9|77\./.test(JSON.stringify(card)));
+  assert.ok((await place(a, 12.9, null)).error);
+  assert.equal((await place(a, null, null)).error, null);
+  assert.equal((await sees(b, a)).distance, null);
+});
+
+test('interests come from the list, up to 8', async () => {
+  const [a, b] = await Promise.all([join('Ann'), join('Bob')]);
+  const set = async (interests) => (await b.db.from('profiles').update({ interests, hometown: ' Pune ' }).eq('id', b.id)).error;
+  assert.equal(await set(['Music', 'Cricket']), null);
+  assert.deepEqual([(await sees(a, b)).interests, (await sees(a, b)).hometown], [['Music', 'Cricket'], 'Pune']);
+  assert.ok(await set(['Call me on 98765']));
+  assert.ok(await set(Array(9).fill('Music')));
+});
+
+test('people using the app cannot read or start email alerts', async () => {
+  assert.ok((await asha.db.rpc('take_alerts', { key: 'guess' })).error);
+  assert.ok((await client().rpc('take_alerts', { key: 'guess' })).error);
+  assert.ok((await asha.db.from('profiles').update({ fits_alert_at: new Date(0).toISOString() }).eq('id', asha.id)).error);
 });
