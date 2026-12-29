@@ -8,9 +8,8 @@ import { Button } from '../components/Button';
 import { Problem } from '../components/Field';
 import { MembersOnly } from '../components/MembersOnly';
 import { Page } from '../components/Page';
-import { homeOf } from '../components/PersonCard';
 import { Tabs } from '../components/Tabs';
-import { House } from '../home/House';
+import { PhotoViewer } from '../photos/PhotoViewer';
 import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
 
@@ -60,7 +59,7 @@ function Matches() {
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           >
             <View style={styles.house}>
-              <House profile={homeOf(match)} />
+              <PhotoViewer files={match.photos.slice(0, 1)} name={match.name} height={82} />
             </View>
             <View style={styles.words}>
               <Text style={styles.name}>

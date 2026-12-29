@@ -2,8 +2,8 @@ import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
-import { deleteAccount, getBlocked, logOut, messageOf, unblock, updateProfile } from '../backend/api';
-import type { Details, MyProfile } from '../backend/api';
+import { deleteAccount, getBlocked, getCheckStatus, logOut, messageOf, unblock, updateProfile } from '../backend/api';
+import type { CheckStatus, Details, MyProfile } from '../backend/api';
 import { Button } from '../components/Button';
 import { DetailsForm, detailsProblem } from '../components/DetailsForm';
 import { Problem } from '../components/Field';
@@ -13,6 +13,7 @@ import { Tabs } from '../components/Tabs';
 import { ThemePicker } from '../components/ThemePicker';
 import { homeType } from '../home/homeType';
 import { House } from '../home/House';
+import { PhotoViewer } from '../photos/PhotoViewer';
 import { useSession } from '../state/SessionContext';
 import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
@@ -26,11 +27,13 @@ function Me({ profile }: { profile: MyProfile }) {
   const { refresh } = useSession();
   const [draft, setDraft] = useState<Details | null>(null);
   const [blocked, setBlocked] = useState<{ id: string; name: string }[]>([]);
+  const [check, setCheck] = useState<CheckStatus | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState('');
 
   useEffect(() => {
     getBlocked().then(setBlocked, () => {});
+    getCheckStatus().then(setCheck, () => {});
   }, []);
 
   const run = async (action: () => Promise<unknown>) => {
@@ -72,7 +75,11 @@ function Me({ profile }: { profile: MyProfile }) {
     <Page
       picture={
         <View style={styles.house}>
-          <House profile={profile.home} />
+          {profile.photos.length > 0 ? (
+            <PhotoViewer files={profile.photos} name={name} height={300} />
+          ) : (
+            <House profile={profile.home} />
+          )}
         </View>
       }
       title={name}
@@ -81,8 +88,20 @@ function Me({ profile }: { profile: MyProfile }) {
     >
       {bio ? <Text style={styles.text}>{bio}</Text> : null}
       <Problem>{problem}</Problem>
+      {check?.status === 'checked' ? <Text style={styles.checked}>✓ Your photos are checked</Text> : null}
       <View style={styles.actions}>
-        <Button label="Change my home" onPress={() => router.push('/quiz/you/1')} />
+        {check?.isTeam ? (
+          <Button label={`Check selfies (${check.toReview} waiting)`} onPress={() => router.push('/review')} />
+        ) : null}
+        {check && check.status !== 'checked' && profile.photos.length >= 2 ? (
+          <Button
+            label={{ none: 'Prove it’s you with a selfie', waiting: 'Selfie sent. We’re checking it', declined: 'Selfie didn’t match. Try again' }[check.status]}
+            disabled={check.status === 'waiting'}
+            onPress={() => router.push('/selfie')}
+          />
+        ) : null}
+        <Button label="Change my photos" variant="secondary" onPress={() => router.push('/photos')} />
+        <Button label="Change my home" variant="secondary" onPress={() => router.push('/quiz/you/1')} />
         <Button label="Change my areas" variant="secondary" onPress={() => router.push('/quiz/you/2')} />
         <Button label="Edit my details" variant="secondary" onPress={() => setDraft({ name, occupation, bio, gender, open_to })} />
         <Button
@@ -139,7 +158,8 @@ function Me({ profile }: { profile: MyProfile }) {
 }
 
 const styles = StyleSheet.create({
-  house: { height: 250 },
+  house: { height: 300, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  checked: { marginTop: 8, fontSize: 16, lineHeight: 23, fontWeight: '600', color: colors.primary },
   text: { marginTop: 8, fontSize: 16, lineHeight: 23, color: colors.text },
   heading: { fontFamily: display, marginTop: 34, fontSize: 18, lineHeight: 25, fontWeight: '600', color: colors.text },
   actions: { marginTop: 18, gap: 10 },

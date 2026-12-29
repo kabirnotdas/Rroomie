@@ -14,7 +14,7 @@ export type Details = {
   gender: Gender | null;
   open_to: (Gender | 'unstated')[];
 };
-export type MyProfile = Details & { id: string; birth_date: string; home: Home; is_active: boolean };
+export type MyProfile = Details & { photos: string[]; id: string; birth_date: string; home: Home; is_active: boolean };
 
 // What we may know about someone else. The database decides what is in here.
 export type Person = {
@@ -23,6 +23,8 @@ export type Person = {
   age: number;
   occupation: string;
   bio: string;
+  photos: string[]; // file names: photoUrls turns them into links
+  photosChecked: boolean;
   areas: string[];
   languages: string[];
   answers: Partial<Record<QuestionId, number>>;
@@ -72,23 +74,59 @@ export async function logOut() {
   await db().auth.signOut({ scope: 'local' });
 }
 export async function deleteAccount() {
+  const { data } = await db().auth.getSession();
+  const id = data.session?.user.id;
   await call('delete_account');
+  // Files can only be deleted once no profile uses them. The login still works for this.
+  if (id) {
+    await tidyFiles('photos', id);
+    await tidyFiles('selfies', id);
+  }
   await logOut();
+}
+
+type Bucket = 'photos' | 'selfies';
+// Saves a picture under a random name and returns that name.
+export async function uploadFile(bucket: Bucket, picture: Blob): Promise<string> {
+  const { data } = await db().auth.getSession();
+  const name = `${data.session?.user.id}/${crypto.randomUUID()}.jpg`;
+  const { error } = await db().storage.from(bucket).upload(name, picture, { contentType: 'image/jpeg' });
+  if (error) throw new Error('That photo didn’t upload. Check your internet and try again.');
+  return name;
+}
+// Links that stop working after an hour. A photo you may not see has no link.
+export async function fileUrls(bucket: Bucket, names: string[]): Promise<Record<string, string>> {
+  if (names.length === 0) return {};
+  const { data, error } = await db().storage.from(bucket).createSignedUrls(names, 3600);
+  if (error) throw new Error('We couldn’t load the photos. Please try again.');
+  return Object.fromEntries(data.flatMap(({ path, signedUrl }) => (path && signedUrl ? [[path, signedUrl]] : [])));
+}
+export async function deleteFiles(bucket: Bucket, names: string[]) {
+  if (names.length === 0) return;
+  const { error } = await db().storage.from(bucket).remove(names);
+  if (error) throw new Error('We couldn’t delete the old photo. Please try again.');
+}
+// Deletes someone's own files, except the ones to keep. A leftover file is only
+// clutter that nobody else can open, so a problem here doesn't stop them.
+export async function tidyFiles(bucket: Bucket, id: string, keep: string[] = []) {
+  const { data } = await db().storage.from(bucket).list(id);
+  const unused = (data ?? []).map(({ name }) => `${id}/${name}`).filter((file) => !keep.includes(file));
+  await deleteFiles(bucket, unused).catch(() => {});
 }
 
 export async function getMyProfile(): Promise<MyProfile | null> {
   const { data, error } = await db()
     .from('profiles')
-    .select('id, name, birth_date, occupation, bio, gender, open_to, home, is_active')
+    .select('id, name, birth_date, occupation, bio, gender, open_to, home, is_active, photos')
     .maybeSingle();
   if (error) throw explain(error);
   return data;
 }
-export async function createProfile(profile: Details & { birth_date: string; home: Home }) {
+export async function createProfile(profile: Details & { birth_date: string; home: Home; photos: string[] }) {
   const { error } = await db().from('profiles').insert(profile);
   if (error) throw explain(error);
 }
-export async function updateProfile(id: string, changes: Partial<Details & { home: Home; is_active: boolean }>) {
+export async function updateProfile(id: string, changes: Partial<Details & { home: Home; is_active: boolean; photos: string[] }>) {
   const { error } = await db().from('profiles').update(changes).eq('id', id);
   if (error) throw explain(error);
 }
@@ -105,6 +143,21 @@ export const getBlocked = () => call<{ id: string; name: string }[]>('my_blocks'
 export const unblock = (target: string) => call<void>('unblock_person', { target });
 export const report = (target: string, reason: ReportReason, details: string) =>
   call<void>('report_person', { target, reason, details });
+
+export type CheckStatus = { status: 'none' | 'waiting' | 'declined' | 'checked'; toReview: number; isTeam: boolean };
+export type PhotoCheck = { person: string; name: string; pose: number; photos: string[]; selfie: string };
+export const getCheckStatus = () => call<CheckStatus>('photo_check_status');
+export const startPhotoCheck = () => call<number>('start_photo_check');
+export async function sendPhotoCheck(id: string, picture: Blob) {
+  await tidyFiles('selfies', id);
+  const selfie = await uploadFile('selfies', picture);
+  await call<void>('send_photo_check', { selfie });
+}
+export const nextPhotoCheck = () => call<PhotoCheck | null>('next_photo_check');
+export async function decidePhotoCheck({ person, photos, selfie }: PhotoCheck, approved: boolean) {
+  await call<void>('decide_photo_check', { target: person, seen_photos: photos, seen_selfie: selfie, approved });
+  await deleteFiles('selfies', [selfie]);
+}
 
 export const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : 'Something went wrong. Please try again.';

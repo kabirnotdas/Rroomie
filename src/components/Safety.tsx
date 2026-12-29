@@ -9,7 +9,7 @@ import { Chip } from './Choices';
 import { Field, Problem } from './Field';
 
 const reasons: { id: ReportReason; label: string }[] = [
-  { id: 'fake', label: 'Fake profile' },
+  { id: 'fake', label: 'Fake profile or photos' },
   { id: 'scam', label: 'Asking for money' },
   { id: 'harassment', label: 'Harassment' },
   { id: 'unsafe', label: 'I feel unsafe' },

@@ -9,6 +9,8 @@ With two people on two phones, once the real app is on:
 - [ ] A birthday under 18 is refused
 - [ ] Dark mode follows the phone, and My profile > Appearance can change it
 - [ ] Invite people opens the phone's share menu
+- [ ] Signing up without 2 photos is refused; photos from the phone's gallery and camera both upload
+- [ ] The selfie check opens the front camera, and an approved selfie shows "Photos checked"
 
 Database: `tests/backend/` runs against a local copy only, never the real project.
 

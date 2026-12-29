@@ -18,7 +18,7 @@ import { useSession } from '../state/SessionContext';
 import { colors } from '../theme/colors';
 
 export default function DiscoverScreen() {
-  return <MembersOnly>{(profile) => <Discover profile={profile} />}</MembersOnly>;
+  return <MembersOnly needsPhotos>{(profile) => <Discover profile={profile} />}</MembersOnly>;
 }
 
 function Discover({ profile }: { profile: MyProfile }) {
@@ -181,7 +181,7 @@ function Discover({ profile }: { profile: MyProfile }) {
             Platform.OS === 'web' && ({ touchAction: 'pan-y', userSelect: 'none' } as object),
           ]}
         >
-          <PersonCard person={person} houseHeight={Math.min(330, height * 0.38)} />
+          <PersonCard person={person} photoHeight={Math.min(420, height * 0.48)} />
         </Animated.View>
         <Safety key={person.id} id={person.id} name={person.name} onGone={showNext} />
       </ScrollView>

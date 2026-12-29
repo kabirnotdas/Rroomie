@@ -99,7 +99,7 @@ function Chat({ id }: { id: string }) {
 
       {showProfile && match ? (
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-          <PersonCard person={match} houseHeight={240} />
+          <PersonCard person={match} photoHeight={360} />
           <View style={styles.leave}>
             {leaving ? (
               <>

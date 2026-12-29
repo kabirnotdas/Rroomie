@@ -9,7 +9,7 @@ import { display } from '../theme/fonts';
 const parts = [
   {
     title: 'People who could match you see',
-    text: 'Your first name, age, job, the line about you, areas you both chose, languages you both speak, and how well you match. They also see your rent range, move-in time, length of stay, sleep times, work style, tidiness, cooking, parties, pets, and how social you are.',
+    text: 'Your photos, first name, age, job, the line about you, areas you both chose, languages you both speak, and how well you match. They also see your rent range, move-in time, length of stay, sleep times, work style, tidiness, cooking, parties, pets, and how social you are.',
   },
   {
     title: 'Topics, not answers',
@@ -24,16 +24,20 @@ const parts = [
     text: 'Gender isn’t on your profile. But if you add it, someone who searches for one gender only can work it out when you appear. People can also guess an answer when Roomie says you’re alike on a topic. Leave out anything you’d rather not hint at, where the question is optional.',
   },
   {
+    title: 'Your photos and selfie',
+    text: 'Your photos are private files. Only people who could match you, your matches and the Roomie team can open them, but anyone who sees a photo could take a screenshot. The selfie check is optional. A person on the Roomie team compares your selfie with your photos, then deletes the selfie. No face-recognition software is used.',
+  },
+  {
     title: 'What Roomie keeps',
-    text: 'Your account, answers, likes and messages, so the app can work. The person who runs Roomie can look at them to handle reports and fix problems. Roomie doesn’t sell your data, show ads or track your location.',
+    text: 'Your account, photos, answers, likes and messages, so the app can work. The person who runs Roomie can look at them to handle reports and fix problems. Roomie doesn’t sell your data, show ads or track your location.',
   },
   {
     title: 'You’re in control',
-    text: 'Pause your profile, change any answer, or delete your account in My profile. Deleting removes your profile, likes and messages. Reports that others made stay, with your name, so we can keep people safe.',
+    text: 'Pause your profile, change any answer, or delete your account in My profile. Deleting removes your profile, photos, likes and messages. Reports that others made stay, with your name, so we can keep people safe.',
   },
   {
     title: 'We don’t check identities',
-    text: 'Roomie doesn’t verify who people are. Meet in public first, visit the flat yourself, and never pay a deposit before you’ve checked it.',
+    text: '“Photos checked” means a live selfie looked like the same person as the photos. It doesn’t prove their name, age, job or that they’re safe. Meet in public first, visit the flat yourself, and never pay a deposit before you’ve checked it.',
   },
 ];
 

@@ -26,11 +26,14 @@
 - Fill one or two areas first. An empty Discover page is the biggest risk to the product.
 
 ## Next
-- Optional profile photos (founder's choice), with storage rules and a report reason
 - Email service: password reset, and an email when someone new fits or likes you back
 - Paid pass, only once people regularly match. Idea: one-time 30 days, about ₹199. Matching, chat and safety stay free.
 
 ## Decisions
+- Everyone needs at least 2 photos of themselves; profiles without them stay hidden (founder's choice, December 2026).
+- "Photos checked" means a person on the team compared a live selfie, in a random pose, with the photos. It is optional, isn't an ID check, and uses no face-recognition software. The selfie is deleted after the decision.
+- To let someone check selfies, add their user id to `private.admins` in Supabase. They then see "Check selfies" in My profile.
+- First area to fill: HSR Layout.
 - Look: clean and calm, Inter font, neutrals with one green accent, light and dark mode (founder's choice, December 2026). Colours live in `src/theme/palettes.ts`.
 - An empty Discover page says Roomie is new and offers an invite. Never use fake profiles.
 - The questions must not feel like a form: every answer changes the drawing of the home.
@@ -50,6 +53,7 @@
 ## Known limits
 - Answers survive a refresh on the website, and are lost when the page or app closes.
 - Have someone who lives in Bengaluru check the area list and group notes.
+- Photos can only be added on the website, not yet in the Android app.
 - Free Supabase projects pause after about a week without use. Open the Supabase dashboard to restore it.
 - Emails aren't confirmed and there is no password reset until an email service is added.
 - Someone determined can guess private answers or gender from who appears and which topics match. The privacy page says so.

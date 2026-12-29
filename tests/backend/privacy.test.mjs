@@ -19,14 +19,25 @@ const home = (changes = {}, areas = ['HSR Layout'], dealBreakers = {}) => ({
   answers: { ...answers, ...changes }, dealBreakers, picks: { areas, languages: ['English', 'Hindi'] },
 });
 
+const picture = new Blob([new Uint8Array([255, 216, 255, 217])], { type: 'image/jpeg' });
+async function addFile(db, bucket, folder) {
+  const path = `${folder}/${randomUUID()}.jpg`;
+  const { error } = await db.storage.from(bucket).upload(path, picture, { contentType: 'image/jpeg' });
+  return { path, error };
+}
+const canOpen = async (who, bucket, path) =>
+  Boolean((await who.db.storage.from(bucket).createSignedUrls([path], 60)).data?.[0]?.signedUrl);
+
 async function join(name, details = {}) {
   const db = client();
   const { data, error } = await db.auth.signUp({ email: `${randomUUID()}@example.com`, password: 'long-enough-1' });
   assert.equal(error, null);
+  const photos = [];
+  for (let i = 0; i < 2; i++) photos.push((await addFile(db, 'photos', data.user.id)).path);
   const saved = await db.from('profiles').insert({
-    name, birth_date: '1998-04-02', occupation: 'Designer', bio: '', home: home(), ...details,
+    name, birth_date: '1998-04-02', occupation: 'Designer', bio: '', home: home(), photos, ...details,
   });
-  return { db, id: data.user.id, error: saved.error };
+  return { db, id: data.user.id, photos, error: saved.error };
 }
 const call = async (who, fn, args) => {
   const { data, error } = await who.db.rpc(fn, args);
@@ -45,7 +56,7 @@ before(async () => {
 
 test('someone who is not signed in gets nothing', async () => {
   const db = client();
-  for (const table of ['profiles', 'swipes', 'matches', 'messages', 'blocks', 'reports']) {
+  for (const table of ['profiles', 'swipes', 'matches', 'messages', 'blocks', 'reports', 'photo_checks']) {
     const { data } = await db.from(table).select();
     assert.ok(!data?.length, table);
   }
@@ -57,7 +68,7 @@ test('someone who is not signed in gets nothing', async () => {
 test('people can only read their own profile, and no other table', async () => {
   const { data } = await asha.db.from('profiles').select();
   assert.deepEqual(data.map((row) => row.id), [asha.id]);
-  for (const table of ['swipes', 'matches', 'messages', 'blocks', 'reports']) {
+  for (const table of ['swipes', 'matches', 'messages', 'blocks', 'reports', 'photo_checks']) {
     assert.ok((await asha.db.from(table).select()).error, table);
   }
 });
@@ -88,7 +99,8 @@ test('a card shows a chosen few details and nothing private', async () => {
   const card = await sees(asha, ravi);
   assert.equal(card.score, 100);
   assert.deepEqual(Object.keys(card).sort(), [
-    'age', 'answers', 'areas', 'bio', 'different', 'id', 'kind', 'languages', 'name', 'occupation', 'score', 'similar',
+    'age', 'answers', 'areas', 'bio', 'different', 'id', 'kind', 'languages', 'name', 'occupation',
+    'photos', 'photosChecked', 'score', 'similar',
   ]);
   for (const hidden of ['smokes', 'alcohol', 'kitchenFood', 'overnightGuests', 'friendsOver']) {
     assert.ok(!(hidden in card.answers), hidden);
@@ -186,4 +198,51 @@ test('sending messages too fast is stopped', async () => {
   const match = await like(b, a);
   for (let i = 0; i < 20; i++) await call(a, 'send_message', { match_id: match, body: `${i}` });
   await assert.rejects(call(a, 'send_message', { match_id: match, body: 'more' }), /fast/);
+});
+
+test('a profile needs at least 2 photos that the person uploaded', async () => {
+  assert.match((await join('None', { photos: [] })).error.message, /photos/);
+  assert.match((await join('Thief', { photos: asha.photos })).error.message, /upload/);
+  const one = await join('Once');
+  assert.ok((await one.db.from('profiles').update({ photos: [one.photos[0], one.photos[0]] }).eq('id', one.id)).error);
+  assert.ok((await one.db.from('profiles').update({ photos: [one.photos[0]] }).eq('id', one.id)).error);
+  await one.db.storage.from('photos').remove(one.photos);
+  assert.ok(await canOpen(one, 'photos', one.photos[0])); // still in use, so it stayed
+  assert.ok((await addFile(one.db, 'photos', mia.id)).error); // someone else's folder
+});
+
+test('photos open only for people who could meet, and stop after a block', async () => {
+  const [a, b, far] = await Promise.all([join('Ann'), join('Bob'), join('Far', { home: home({}, ['Yelahanka']) })]);
+  assert.ok(await canOpen(a, 'photos', b.photos[0]));
+  assert.ok(!(await canOpen(far, 'photos', b.photos[0])));
+  assert.ok(!(await canOpen({ db: client() }, 'photos', b.photos[0])));
+  const unused = (await addFile(b.db, 'photos', b.id)).path;
+  assert.ok(!(await canOpen(a, 'photos', unused)));
+  await call(b, 'block_person', { target: a.id });
+  assert.ok(!(await canOpen(a, 'photos', b.photos[0])));
+});
+
+test('only the team can approve a selfie, and new photos cancel the check', async () => {
+  const [a, b] = await Promise.all([join('Ann'), join('Bob')]);
+  assert.ok((await addFile(a.db, 'selfies', a.id)).error); // no pose asked for yet
+  const pose = await call(a, 'start_photo_check');
+  assert.ok(pose >= 0 && pose < 5);
+  const { path: selfie, error } = await addFile(a.db, 'selfies', a.id);
+  assert.equal(error, null);
+  await call(a, 'send_photo_check', { selfie });
+  assert.equal((await call(a, 'photo_check_status')).status, 'waiting');
+  assert.ok((await addFile(a.db, 'selfies', a.id)).error); // already sent
+
+  assert.ok(!(await canOpen(b, 'selfies', selfie)));
+  const decision = { target: a.id, seen_photos: a.photos, seen_selfie: selfie, approved: true };
+  for (const who of [a, b]) {
+    await assert.rejects(call(who, 'next_photo_check'), /team/);
+    await assert.rejects(call(who, 'decide_photo_check', decision), /team/);
+  }
+  assert.ok((await a.db.from('profiles').update({ photos_checked_at: new Date().toISOString() }).eq('id', a.id)).error);
+
+  const extra = (await addFile(a.db, 'photos', a.id)).path;
+  assert.equal((await a.db.from('profiles').update({ photos: [...a.photos, extra] }).eq('id', a.id)).error, null);
+  assert.equal((await call(a, 'photo_check_status')).status, 'none');
+  assert.equal((await sees(b, a)).photosChecked, false);
 });

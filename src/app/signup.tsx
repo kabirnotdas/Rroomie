@@ -9,6 +9,9 @@ import { Field, Problem } from '../components/Field';
 import { Page } from '../components/Page';
 import { homeType } from '../home/homeType';
 import { House } from '../home/House';
+import { PhotoPicker } from '../photos/PhotoPicker';
+import { photosProblem, uploadPhotos } from '../photos/photos';
+import type { Photo } from '../photos/photos';
 import { firstUnanswered } from '../matching/questionnaire.ts';
 import { useProfiles } from '../state/ProfilesContext';
 import { useSession } from '../state/SessionContext';
@@ -36,6 +39,7 @@ export default function SignupScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [birthday, setBirthday] = useState('');
+  const [photos, setPhotos] = useState<Photo[]>([]);
   const [details, setDetails] = useState(emptyDetails);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,18 +60,20 @@ export default function SignupScreen() {
   const submit = async () => {
     const birth_date = readDate(birthday);
     const wrong =
-      (needsAccount && !/^\S+@\S+\.\S+$/.test(email.trim()) && 'Check your email address.') ||
-      (needsAccount && password.length < 8 && 'Use at least 8 characters for your password.') ||
       detailsProblem(details) ||
+      photosProblem(photos) ||
       (!birth_date && 'Write your date of birth as day/month/year, like 2/4/1998.') ||
       (!isAdult(birth_date!) && 'You need to be 18 or older to use Roomie.') ||
+      (needsAccount && !/^\S+@\S+\.\S+$/.test(email.trim()) && 'Check your email address.') ||
+      (needsAccount && password.length < 8 && 'Use at least 8 characters for your password.') ||
       '';
     setProblem(wrong);
     if (wrong) return;
     setBusy(true);
     try {
       if (needsAccount) await signUp(email.trim(), password);
-      await createProfile({ ...details, birth_date: birth_date!, home });
+      const uploaded = await uploadPhotos(photos, setPhotos);
+      await createProfile({ ...details, birth_date: birth_date!, home, photos: uploaded });
       await refresh();
     } catch (error) {
       // If only the profile failed, the account exists: don't ask for a password again.
@@ -95,6 +101,7 @@ export default function SignupScreen() {
       }
     >
       <DetailsForm value={details} onChange={setDetails} />
+      <PhotoPicker photos={photos} onChange={setPhotos} />
       <Field label="Date of birth" hint="Roomie is for adults. People see your age, not your birthday." placeholder="Day/month/year" value={birthday} onChangeText={setBirthday} maxLength={10} inputMode="text" autoComplete="birthdate-full" />
       {needsAccount ? (
         <>

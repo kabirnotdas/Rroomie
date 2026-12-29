@@ -4,6 +4,7 @@ import type { Person } from '../backend/api';
 import { House } from '../home/House';
 import { questions } from '../matching/questionnaire.ts';
 import type { Profile as Home, QuestionId } from '../matching/questionnaire.ts';
+import { PhotoViewer } from '../photos/PhotoViewer';
 import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
 
@@ -34,7 +35,7 @@ export function Tags({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-export function PersonCard({ person, houseHeight }: { person: Person; houseHeight: number }) {
+export function PersonCard({ person, photoHeight }: { person: Person; photoHeight: number }) {
   const answer = (id: QuestionId) => {
     const value = person.answers[id];
     return value === undefined ? undefined : questions[id].options[value];
@@ -48,8 +49,8 @@ export function PersonCard({ person, houseHeight }: { person: Person; houseHeigh
   ];
   return (
     <View style={styles.card}>
-      <View style={[styles.sky, { height: houseHeight }]}>
-        <House profile={homeOf(person)} />
+      <View>
+        <PhotoViewer files={person.photos} name={person.name} height={photoHeight} />
         {person.score === undefined ? null : (
           <View style={styles.badge}>
             <Text style={styles.score}>{person.score}%</Text>
@@ -62,7 +63,18 @@ export function PersonCard({ person, houseHeight }: { person: Person; houseHeigh
           {person.name}, {person.age}
         </Text>
         <Text style={styles.job}>{person.occupation}</Text>
+        {person.photosChecked ? (
+          <Text style={styles.checked}>✓ Photos checked. A live selfie matched them. This isn’t an ID check.</Text>
+        ) : null}
         {person.bio ? <Text style={styles.bio}>{person.bio}</Text> : null}
+        <View style={styles.group}>
+          <Text style={styles.heading} accessibilityRole="header">
+            How {person.name} lives
+          </Text>
+          <View style={styles.sky}>
+            <House profile={homeOf(person)} />
+          </View>
+        </View>
         <Tags title="Looking for" items={facts} />
         <Tags title="Areas you both like" items={person.areas} />
         <Tags title="Where you’re alike" items={(person.similar ?? []).map(topicOf)} />
@@ -76,7 +88,8 @@ export function PersonCard({ person, houseHeight }: { person: Person; houseHeigh
 
 const styles = StyleSheet.create({
   card: { borderRadius: 20, overflow: 'hidden', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.outline },
-  sky: { backgroundColor: colors.scene, paddingTop: 12 },
+  sky: { height: 220, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.scene, paddingTop: 12 },
+  checked: { marginTop: 6, fontSize: 14, lineHeight: 20, fontWeight: '600', color: colors.primary },
   badge: {
     position: 'absolute',
     top: 14,
