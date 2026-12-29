@@ -1,12 +1,14 @@
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { isLive } from '../backend/config';
 import { Button } from '../components/Button';
 import { House } from '../home/House';
 import { useReduceMotion } from '../home/useReduceMotion';
 import type { Profile } from '../matching/questionnaire.ts';
+import { useSession } from '../state/SessionContext';
 import { colors } from '../theme/colors';
 import { display } from '../theme/fonts';
 
@@ -45,6 +47,9 @@ export function WelcomeScreen() {
     return () => clearInterval(swap);
   }, [reduceMotion]);
 
+  const { status } = useSession();
+  if (status === 'ready') return <Redirect href="/discover" />;
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={[styles.content, isWide && [styles.contentWide, { height: Math.max(height, 620) }]]}>
       <View
@@ -64,14 +69,16 @@ export function WelcomeScreen() {
           Find a flatmate, not just a flat.
         </Text>
         <Text style={styles.body}>
-          Build your home room by room, then see whose lifestyle matches yours.
+          Build your home, meet people in Bengaluru who live like you, and find a flat to share.
         </Text>
         <View style={styles.actions}>
           <Button label="Build my home" onPress={() => router.push('/quiz/you/1')} />
           <Button label="Log In" variant="secondary" onPress={() => router.push('/login')} />
         </View>
         <Text style={styles.preview}>
-          Early preview for Bengaluru: compare homes with a friend. Meeting new flatmates comes next.
+          {isLive
+            ? 'For adults 18 and over. Free while we’re testing in Bengaluru.'
+            : 'Early preview: compare homes with a friend today. Meeting new flatmates opens soon.'}
         </Text>
       </View>
     </ScrollView>

@@ -1,0 +1,189 @@
+// Acts as several real users, including nosy ones, against a LOCAL copy of the backend.
+// It creates accounts, so it refuses to run against the real one.
+// SUPABASE_URL=http://localhost:8000 node --test tests/backend/privacy.test.mjs
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { before, test } from 'node:test';
+
+import { createClient } from '@supabase/supabase-js';
+
+import { steps, isPick } from '../../src/matching/questionnaire.ts';
+
+const url = process.env.SUPABASE_URL ?? 'http://localhost:8000';
+assert.match(url, /^http:\/\/(localhost|127\.0\.0\.1)[:/]/, 'Only run this against a local backend');
+const client = () =>
+  createClient(url, process.env.SUPABASE_ANON_KEY ?? 'local', { auth: { persistSession: false, autoRefreshToken: false } });
+
+const answers = Object.fromEntries(steps.filter((s) => !isPick(s)).map((s) => [s.id, s.id === 'situation' ? 1 : 0]));
+const home = (changes = {}, areas = ['HSR Layout'], dealBreakers = {}) => ({
+  answers: { ...answers, ...changes }, dealBreakers, picks: { areas, languages: ['English', 'Hindi'] },
+});
+
+async function join(name, details = {}) {
+  const db = client();
+  const { data, error } = await db.auth.signUp({ email: `${randomUUID()}@example.com`, password: 'long-enough-1' });
+  assert.equal(error, null);
+  const saved = await db.from('profiles').insert({
+    name, birth_date: '1998-04-02', occupation: 'Designer', bio: '', home: home(), ...details,
+  });
+  return { db, id: data.user.id, error: saved.error };
+}
+const call = async (who, fn, args) => {
+  const { data, error } = await who.db.rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data;
+};
+const sees = async (who, whom) => (await call(who, 'discover')).find((card) => card.id === whom.id);
+const like = (who, whom, liked = true) => call(who, 'swipe', { target: whom.id, liked });
+
+let asha, ravi, mia;
+before(async () => {
+  // Each run uses its own area, so people left from earlier runs don't get in the way.
+  [asha, ravi, mia] = await Promise.all(['Asha', 'Ravi', 'Mia'].map((name) => join(name)));
+  for (const person of [asha, ravi, mia]) assert.equal(person.error, null);
+});
+
+test('someone who is not signed in gets nothing', async () => {
+  const db = client();
+  for (const table of ['profiles', 'swipes', 'matches', 'messages', 'blocks', 'reports']) {
+    const { data } = await db.from(table).select();
+    assert.ok(!data?.length, table);
+  }
+  for (const fn of ['discover', 'my_matches', 'delete_account', 'my_blocks', 'reset_passes']) {
+    assert.ok((await db.rpc(fn)).error, fn);
+  }
+});
+
+test('people can only read their own profile, and no other table', async () => {
+  const { data } = await asha.db.from('profiles').select();
+  assert.deepEqual(data.map((row) => row.id), [asha.id]);
+  for (const table of ['swipes', 'matches', 'messages', 'blocks', 'reports']) {
+    assert.ok((await asha.db.from(table).select()).error, table);
+  }
+});
+
+test('people cannot edit someone else, un-suspend themselves or change their age', async () => {
+  await asha.db.from('profiles').update({ name: 'Hacked' }).eq('id', ravi.id);
+  assert.equal((await ravi.db.from('profiles').select('name').single()).data.name, 'Ravi');
+  assert.ok((await asha.db.from('profiles').update({ is_suspended: false }).eq('id', asha.id)).error);
+  assert.ok((await asha.db.from('profiles').update({ birth_date: '1990-01-01' }).eq('id', asha.id)).error);
+  assert.ok((await asha.db.from('profiles').insert({ id: randomUUID(), name: 'Fake', birth_date: '1990-01-01', occupation: 'None', home: home() })).error);
+  assert.ok((await asha.db.from('profiles').delete().eq('id', ravi.id)).error);
+});
+
+test('the internal functions cannot be called', async () => {
+  for (const fn of ['compare', 'card', 'me', 'can_meet', 'my_match']) assert.ok((await asha.db.rpc(fn)).error, fn);
+});
+
+test('under-18s and broken answers are refused by the database', async () => {
+  const year = new Date().getFullYear() - 17;
+  assert.match((await join('Teen', { birth_date: `${year}-01-01` })).error.message, /18/);
+  assert.ok((await join('Odd', { home: home({ bedtime: 99 }) })).error);
+  assert.ok((await join('Odd', { home: home({}, ['Call me on 98765']) })).error);
+  assert.ok((await join('Odd', { home: { ...home(), phone: '98765' } })).error);
+  assert.ok((await join('Odd', { home: home({}, []) })).error);
+});
+
+test('a card shows a chosen few details and nothing private', async () => {
+  const card = await sees(asha, ravi);
+  assert.equal(card.score, 100);
+  assert.deepEqual(Object.keys(card).sort(), [
+    'age', 'answers', 'areas', 'bio', 'different', 'id', 'kind', 'languages', 'name', 'occupation', 'score', 'similar',
+  ]);
+  for (const hidden of ['smokes', 'alcohol', 'kitchenFood', 'overnightGuests', 'friendsOver']) {
+    assert.ok(!(hidden in card.answers), hidden);
+  }
+});
+
+test('people only see others who share an area and fit each other’s deal-breakers', async () => {
+  const far = await join('Far', { home: home({}, ['Yelahanka']) });
+  const smoker = await join('Smoker', { home: home({ smokes: 2 }) });
+  const strict = await join('Strict', { home: home({}, ['HSR Layout'], { smokingComfort: true }) });
+  assert.equal(await sees(asha, far), undefined);
+  assert.equal(await sees(strict, smoker), undefined);
+  assert.equal(await sees(smoker, strict), undefined);
+  assert.ok(await sees(strict, asha));
+  await assert.rejects(like(asha, far), /available/);
+});
+
+test('gender choices work both ways and stay private', async () => {
+  const woman = await join('Wai', { gender: 'woman', open_to: ['woman'] });
+  const man = await join('Max', { gender: 'man' });
+  const other = await join('Win', { gender: 'woman' });
+  assert.equal(await sees(man, woman), undefined);
+  assert.equal(await sees(woman, man), undefined);
+  assert.equal(await sees(woman, asha), undefined); // Asha hasn't said
+  assert.ok(await sees(woman, other));
+  assert.ok(!JSON.stringify(await sees(woman, other)).includes('woman'));
+});
+
+test('a like stays secret until it is mutual, then both can chat', async () => {
+  assert.equal(await like(asha, ravi), null);
+  assert.equal((await call(ravi, 'my_matches')).length, 0);
+  assert.ok(!JSON.stringify(await sees(ravi, asha)).includes('liked'));
+  assert.equal(await sees(asha, ravi), undefined); // already answered
+
+  const match = await like(ravi, asha);
+  assert.ok(match);
+  await call(asha, 'send_message', { match_id: match, body: ' Hi Ravi! ' });
+  assert.equal((await call(ravi, 'my_matches'))[0].unread, 1);
+  const chat = await call(ravi, 'get_messages', { match_id: match });
+  assert.deepEqual([chat[0].body, chat[0].mine], ['Hi Ravi!', false]);
+  assert.equal((await call(ravi, 'my_matches'))[0].unread, 0);
+
+  await assert.rejects(call(mia, 'get_messages', { match_id: match }), /ended/);
+  await assert.rejects(call(mia, 'send_message', { match_id: match, body: 'x' }), /ended/);
+  await assert.rejects(call(mia, 'unmatch', { match_id: match }), /ended/);
+  await assert.rejects(call(asha, 'send_message', { match_id: match, body: '   ' }));
+
+  await call(asha, 'block_person', { target: ravi.id });
+  await assert.rejects(call(ravi, 'send_message', { match_id: match, body: 'hello?' }), /ended/);
+  assert.equal((await call(ravi, 'my_matches')).length, 0);
+  await call(asha, 'unblock_person', { target: ravi.id });
+  assert.equal(await sees(ravi, asha), undefined);
+});
+
+test('two people liking each other at the same moment make exactly one match', async () => {
+  const pairs = await Promise.all(Array.from({ length: 12 }, () => Promise.all([join('Ann'), join('Bob')])));
+  for (const [a, b] of pairs) {
+    const ids = (await Promise.all([like(a, b), like(b, a)])).filter(Boolean);
+    assert.equal(ids.length, 1);
+    assert.equal((await call(a, 'my_matches')).length, 1);
+  }
+});
+
+test('passing hides someone until passes are reset', async () => {
+  const [a, b] = await Promise.all([join('Ann'), join('Bob')]);
+  await like(a, b, false);
+  await like(b, a);
+  assert.equal((await call(b, 'my_matches')).length, 0);
+  await call(a, 'reset_passes');
+  assert.ok(await like(a, b));
+});
+
+test('paused and deleted people disappear', async () => {
+  const gone = await join('Gone');
+  await gone.db.from('profiles').update({ is_active: false }).eq('id', gone.id);
+  await assert.rejects(like(mia, gone), /available/);
+  await gone.db.from('profiles').update({ is_active: true }).eq('id', gone.id);
+  assert.equal(await like(mia, gone), null);
+  await like(gone, mia);
+  assert.ok((await call(mia, 'my_matches')).some((m) => m.id === gone.id));
+  await call(gone, 'delete_account');
+  assert.ok(!(await call(mia, 'my_matches')).some((m) => m.id === gone.id));
+  assert.ok((await gone.db.auth.getUser()).error);
+});
+
+test('reports are saved, checked and invisible to users', async () => {
+  await call(mia, 'report_person', { target: asha.id, reason: 'scam', details: 'Asked for a deposit' });
+  await assert.rejects(call(mia, 'report_person', { target: asha.id, reason: 'nonsense', details: '' }));
+  await assert.rejects(call(mia, 'report_person', { target: randomUUID(), reason: 'scam', details: '' }), /available/);
+});
+
+test('sending messages too fast is stopped', async () => {
+  const [a, b] = await Promise.all([join('Ann'), join('Bob')]);
+  await like(a, b);
+  const match = await like(b, a);
+  for (let i = 0; i < 20; i++) await call(a, 'send_message', { match_id: match, body: `${i}` });
+  await assert.rejects(call(a, 'send_message', { match_id: match, body: 'more' }), /fast/);
+});

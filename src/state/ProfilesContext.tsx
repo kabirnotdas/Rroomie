@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { emptyProfile } from '../matching/questionnaire.ts';
@@ -28,8 +28,10 @@ export function ProfilesProvider({ children, initial, onChange }: ProfilesProvid
     initial ?? { you: emptyProfile, friend: emptyProfile },
   );
   useEffect(() => onChange?.(profiles), [profiles, onChange]);
-  const setProfile = (person: Person, profile: Profile) =>
-    setProfiles((current) => ({ ...current, [person]: profile }));
+  const setProfile = useCallback(
+    (person: Person, profile: Profile) => setProfiles((current) => ({ ...current, [person]: profile })),
+    [],
+  );
 
   return (
     <ProfilesContext.Provider value={{ profiles, setProfile }}>{children}</ProfilesContext.Provider>

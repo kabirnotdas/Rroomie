@@ -11,14 +11,15 @@ type PageProps = {
   intro?: string;
   children?: ReactNode;
   footer?: ReactNode;
+  tabs?: ReactNode; // the bar for moving between the main screens
 };
 
 // Shared layout: a scrolling page with a title, and buttons fixed at the bottom.
-export function Page({ picture, title, intro, children, footer }: PageProps) {
+export function Page({ picture, title, intro, children, footer, tabs }: PageProps) {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.screen}>
-      <ScrollView style={styles.scroll}>
+      <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled">
         {picture ? <View style={styles.sky}>{picture}</View> : null}
         <View style={styles.content}>
           <Text style={styles.title} accessibilityRole="header">
@@ -28,7 +29,10 @@ export function Page({ picture, title, intro, children, footer }: PageProps) {
           {children}
         </View>
       </ScrollView>
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>{footer}</View>
+      {footer ? (
+        <View style={[styles.footer, { paddingBottom: (tabs ? 0 : insets.bottom) + 16 }]}>{footer}</View>
+      ) : null}
+      {tabs}
     </View>
   );
 }

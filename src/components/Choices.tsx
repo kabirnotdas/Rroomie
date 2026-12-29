@@ -36,10 +36,12 @@ export function Tiles({ question, answer, onAnswer }: TilesProps) {
   );
 }
 
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+type ChipProps = { label: string; selected: boolean; role?: 'checkbox' | 'radio'; onPress: () => void };
+
+export function Chip({ label, selected, role = 'checkbox', onPress }: ChipProps) {
   return (
     <Pressable
-      accessibilityRole="checkbox"
+      accessibilityRole={role}
       accessibilityState={{ checked: selected }}
       aria-checked={selected}
       onPress={onPress}

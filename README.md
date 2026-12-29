@@ -18,11 +18,13 @@ Find a flatmate, not just a flat. A website and Android app that match working p
 - `src/matching/compatibility.ts`: weights, deal-breakers and scoring
 - `src/home/`: the drawn house and what each answer changes in it
 - `src/components/`: reusable pieces, such as buttons
-- `src/state/`: answers held while the app is open
+- `src/backend/`: everything the app asks the database for
+- `supabase/migrations/`: the database, its privacy rules and matching
+- `src/state/`: answers and login held while the app is open
 - `src/theme/`: shared colours
 - `web/`: the small layer that turns the same screens into a web page
-- `tests/`: checks for the matching rules
+- `tests/`: checks for the matching rules, and for the database in `tests/backend/`
 
 ## Environment variables
 
-None yet. They arrive with Supabase. The Supabase service-role key must never be put in this app.
+None are needed. The Supabase project URL and publishable key go in `src/backend/config.ts`; both are safe to be public. `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` override them for testing. The Supabase service-role (secret) key must never be put in this app.

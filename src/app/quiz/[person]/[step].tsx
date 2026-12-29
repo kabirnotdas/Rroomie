@@ -10,6 +10,9 @@ import { Slider } from '../../../components/Slider';
 import { House } from '../../../home/House';
 import { firstUnanswered, isAnswered, isPick, roomNames, steps, withAnswer } from '../../../matching/questionnaire.ts';
 import type { Question } from '../../../matching/questionnaire.ts';
+import { isLive } from '../../../backend/config';
+import { messageOf, updateProfile } from '../../../backend/api';
+import { useSession } from '../../../state/SessionContext';
 import { useProfiles } from '../../../state/ProfilesContext';
 import { colors } from '../../../theme/colors';
 import { display } from '../../../theme/fonts';
@@ -22,7 +25,8 @@ export default function QuizScreen() {
   const { width, height } = useWindowDimensions();
   const params = useLocalSearchParams<{ person: string; step: string }>();
   const { profiles, setProfile } = useProfiles();
-  const [showProblem, setShowProblem] = useState(false);
+  const session = useSession();
+  const [problem, setProblem] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
@@ -32,7 +36,7 @@ export default function QuizScreen() {
 
   const goTo = (target: number) => {
     clearTimeout(timer.current);
-    setShowProblem(false);
+    setProblem('');
     router.setParams({ person, step: String(target) });
   };
   const back = () => (number > 1 ? goTo(number - 1) : router.back());
@@ -58,16 +62,28 @@ export default function QuizScreen() {
   const isLast = number === steps.length;
   const isWide = width >= 840;
 
-  const next = () => {
-    if (!answered && !step.optional) return setShowProblem(true);
+  const next = async () => {
+    if (!answered && !step.optional) return setProblem('Pick something first, then we’ll move on.');
     if (!isLast) return goTo(number + 1);
+    return finish();
+  };
+  const finish = async () => {
+    clearTimeout(timer.current);
     const missing = firstUnanswered(profile);
     if (missing >= 0) return goTo(missing + 1);
-    router.push(person === 'you' ? '/handover' : '/result');
+    if (!isLive) return router.push(person === 'you' ? '/handover' : '/result');
+    if (!session.profile) return router.push('/signup');
+    try {
+      await updateProfile(session.profile.id, { home: profile });
+      await session.refresh();
+      router.push('/discover');
+    } catch (error) {
+      setProblem(messageOf(error));
+    }
   };
 
   const choose = (question: Question, answer: number) => {
-    setShowProblem(false);
+    setProblem('');
     setProfile(person, withAnswer(profile, question.id, answer));
     clearTimeout(timer.current);
     // Tiles move on by themselves, after a moment to see the room change.
@@ -86,7 +102,7 @@ export default function QuizScreen() {
       question={step}
       picked={profile.picks[step.id] ?? []}
       onPick={(picked) => {
-        setShowProblem(false);
+        setProblem('');
         setProfile(person, { ...profile, picks: { ...profile.picks, [step.id]: picked } });
       }}
     />
@@ -156,15 +172,16 @@ export default function QuizScreen() {
           </View>
         </ScrollView>
         <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-          {showProblem ? (
+          {problem ? (
             <Text style={styles.problem} accessibilityLiveRegion="polite">
-              Pick something first, then we’ll move on.
+              {problem}
             </Text>
           ) : null}
           <Button
             label={isLast ? 'See my home' : step.optional && !answered ? 'Skip' : 'Next'}
             onPress={next}
           />
+          {session.profile && !isLast ? <Button label="Save and finish" variant="secondary" onPress={finish} /> : null}
         </View>
       </View>
     </View>

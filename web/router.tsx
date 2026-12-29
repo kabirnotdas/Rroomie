@@ -40,8 +40,8 @@ export const useRouter = () => router;
 export const RouteContext = createContext('');
 
 export function useLocalSearchParams() {
-  const [, person, step] = useContext(RouteContext).split('-');
-  return { person, step };
+  const [, ...rest] = useContext(RouteContext).split('-');
+  return { person: rest[0], step: rest[1], id: rest.join('-') };
 }
 
 export function Redirect({ href }: { href: string }) {

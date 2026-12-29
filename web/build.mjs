@@ -19,7 +19,12 @@ await build({
     'expo-router': here('router.tsx'),
     'react-native-svg': here('svg.ts'),
   },
-  define: { 'process.env.NODE_ENV': '"production"', __DEV__: 'false', global: 'window' },
+  define: {
+    'process.env.NODE_ENV': '"production"',
+    'process.env.EXPO_PUBLIC_SUPABASE_URL': JSON.stringify(process.env.EXPO_PUBLIC_SUPABASE_URL ?? ''),
+    'process.env.EXPO_PUBLIC_SUPABASE_KEY': JSON.stringify(process.env.EXPO_PUBLIC_SUPABASE_KEY ?? ''),
+    __DEV__: 'false', global: 'window',
+  },
 });
 await cp(here('index.html'), here('../dist-web/index.html'));
 await cp(here('share.png'), here('../dist-web/share.png'));

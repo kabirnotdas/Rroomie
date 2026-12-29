@@ -1,0 +1,60 @@
+import { useRouter } from 'expo-router';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '../components/Button';
+import { Page } from '../components/Page';
+import { colors } from '../theme/colors';
+import { display } from '../theme/fonts';
+
+const parts = [
+  {
+    title: 'People who could match you see',
+    text: 'Your first name, age, job, the line about you, areas you both chose, languages you both speak, and how well you match. They also see your rent range, move-in time, length of stay, sleep times, work style, tidiness, cooking, parties, pets, and how social you are.',
+  },
+  {
+    title: 'Topics, not answers',
+    text: 'For everything else, such as food, smoking, alcohol and guests, they only see whether you’re alike or different on that topic. If they set a deal-breaker you don’t meet, you simply won’t see each other.',
+  },
+  {
+    title: 'Nobody else sees',
+    text: 'Your email, birthday, who you’re open to living with, your other areas, or who you liked and passed.',
+  },
+  {
+    title: 'What people can guess',
+    text: 'Gender isn’t on your profile. But if you add it, someone who searches for one gender only can work it out when you appear. People can also guess an answer when Roomie says you’re alike on a topic. Leave out anything you’d rather not hint at, where the question is optional.',
+  },
+  {
+    title: 'What Roomie keeps',
+    text: 'Your account, answers, likes and messages, so the app can work. The person who runs Roomie can look at them to handle reports and fix problems. Roomie doesn’t sell your data, show ads or track your location.',
+  },
+  {
+    title: 'You’re in control',
+    text: 'Pause your profile, change any answer, or delete your account in My profile. Deleting removes your profile, likes and messages. Reports that others made stay, with your name, so we can keep people safe.',
+  },
+  {
+    title: 'We don’t check identities',
+    text: 'Roomie doesn’t verify who people are. Meet in public first, visit the flat yourself, and never pay a deposit before you’ve checked it.',
+  },
+];
+
+export default function PrivacyScreen() {
+  const router = useRouter();
+  return (
+    <Page title="Your privacy on Roomie" footer={<Button label="Got it" onPress={() => router.back()} />}>
+      {parts.map(({ title, text }) => (
+        <View key={title} style={styles.part}>
+          <Text style={styles.title} accessibilityRole="header">
+            {title}
+          </Text>
+          <Text style={styles.text}>{text}</Text>
+        </View>
+      ))}
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  part: { marginTop: 22 },
+  title: { fontFamily: display, fontSize: 20, lineHeight: 26, fontWeight: '700', color: colors.text },
+  text: { marginTop: 4, fontSize: 16, lineHeight: 24, color: colors.text },
+});

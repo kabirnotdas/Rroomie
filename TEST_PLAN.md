@@ -1,5 +1,15 @@
 # Test plan
 
+With two people on two phones, once the real app is on:
+- [ ] Both join, see each other in Discover, like each other and get a match
+- [ ] Messages arrive both ways within a few seconds
+- [ ] Before the second like, the first person's like isn't visible anywhere
+- [ ] Block removes the chat for both; Unmatch does too
+- [ ] Pausing hides a profile; deleting it removes the chat from the other person
+- [ ] A birthday under 18 is refused
+
+Database: `tests/backend/` runs against a local copy only, never the real project.
+
 Automatic: run `npm test`. Expect 20 passes and 0 fails.
 
 On the web page (phone and computer), then on a real Android phone:

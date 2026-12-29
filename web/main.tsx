@@ -4,20 +4,33 @@ import { createRoot } from 'react-dom/client';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import ChatScreen from '../src/app/chat/[id]';
+import DiscoverScreen from '../src/app/discover';
 import HandoverScreen from '../src/app/handover';
 import WelcomeScreen from '../src/app/index';
 import LoginScreen from '../src/app/login';
+import MatchesScreen from '../src/app/matches';
+import MeScreen from '../src/app/me';
+import PrivacyScreen from '../src/app/privacy';
 import QuizScreen from '../src/app/quiz/[person]/[step]';
 import ResultScreen from '../src/app/result';
+import SignupScreen from '../src/app/signup';
 import { ProfilesProvider } from '../src/state/ProfilesContext';
 import { emptyProfile } from '../src/matching/questionnaire.ts';
 import type { Profiles } from '../src/state/ProfilesContext';
+import { SessionProvider } from '../src/state/SessionContext';
 import { colors } from '../src/theme/colors';
 import { currentRoute, RouteContext, useRoute } from './router';
 
 function screenFor(route: string) {
   if (route.startsWith('quiz-')) return <QuizScreen key={route.split('-')[1]} />;
+  if (route.startsWith('chat-')) return <ChatScreen key={route} />;
   if (route === 'login') return <LoginScreen />;
+  if (route === 'signup') return <SignupScreen />;
+  if (route === 'discover') return <DiscoverScreen />;
+  if (route === 'matches') return <MatchesScreen />;
+  if (route === 'me') return <MeScreen />;
+  if (route === 'privacy') return <PrivacyScreen />;
   if (route === 'handover') return <HandoverScreen />;
   if (route === 'result') return <ResultScreen />;
   return null;
@@ -27,8 +40,9 @@ function Site() {
   const route = useRoute();
   const screen = screenFor(route);
   if (!screen) return <WelcomeScreen />;
-  // The questions draw their own back button.
-  if (route.startsWith('quiz-')) return <RouteContext.Provider value={route}>{screen}</RouteContext.Provider>;
+  // Main screens have tabs, and these two draw their own back button.
+  if (['discover', 'matches', 'me'].includes(route)) return screen;
+  if (/^(quiz|chat)-/.test(route)) return <RouteContext.Provider value={route}>{screen}</RouteContext.Provider>;
   return (
     <>
       <View style={styles.bar}>
@@ -92,7 +106,9 @@ function Root({ saved }: { saved: Saved }) {
   return (
     <SafeAreaProvider style={{ backgroundColor: colors.background }}>
       <ProfilesProvider initial={saved.profiles} onChange={(profiles) => { latest.current = profiles; writeTab(profiles); }}>
-        <Site />
+        <SessionProvider>
+          <Site />
+        </SessionProvider>
       </ProfilesProvider>
     </SafeAreaProvider>
   );
@@ -105,8 +121,9 @@ function start(hotData: Saved = {}) {
     you: { ...emptyProfile, ...old.you },
     friend: { ...emptyProfile, ...old.friend },
   };
-  // Without saved answers, a link into the middle starts at the beginning.
-  const target = profiles ? route : '';
+  // Without saved answers, a link into the middle of the questions starts at the beginning.
+  const needsAnswers = /^(quiz|handover|result)/.test(route);
+  const target = profiles || !needsAnswers ? route : '';
   if (target !== currentRoute()) history.replaceState(null, '', `#${target}`);
   createRoot(document.getElementById('root')!).render(<Root saved={{ profiles }} />);
 }
