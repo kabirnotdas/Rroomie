@@ -16,14 +16,13 @@
 3. List any question that confused someone or was missing
 
 ## Next
-- Real hosting for the website
 - Supabase accounts and profiles, with Row Level Security
 
 ## Decisions
 - The questions must not feel like a form: every answer changes the drawing of the home.
 - Areas are picked from cards by name, not on a map (founder's choice).
 - Website first, Android app later, from the same code (founder asked for a website, December 2026).
-- The current page is a preview hosted on claude.ai. The real site needs its own hosting and domain, along with Supabase.
+- The preview is hosted free on GitHub Pages at https://kabirnotdas.github.io/Rroomie/. Every push to main is checked and then deployed. The real launch needs its own hosting and domain, along with Supabase.
 - SDK 58: the version Expo Go on Google Play supported in December 2026. Plan an upgrade when it moves to SDK 59 (expected early January 2027).
 - Matching weights follow the blueprint. Scoring inside each category is a first guess to tune with real feedback.
 - Two people must share at least one exact area. Neighbouring areas don't count, so the page suggests choosing a few.

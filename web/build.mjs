@@ -22,3 +22,4 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"', __DEV__: 'false', global: 'window' },
 });
 await cp(here('index.html'), here('../dist-web/index.html'));
+await cp(here('share.png'), here('../dist-web/share.png'));
